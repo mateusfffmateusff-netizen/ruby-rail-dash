@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Game rules live in `src/game/sim/` as pure TypeScript (no React/three imports); `src/game/scene/` only draws sim state. Why: rules stay unit-testable (`src/test/sim.test.ts`).
+- The reward formula exists twice and must change together: `src/game/sim/reward.ts` and the SQL function `finish_run`. Why: the server recomputes the reward so the client cannot set it.
+- Every write to coins, skins, maps owned, records or codes goes through a `SECURITY DEFINER` SQL function or an admin-only RLS policy using `has_role`; players have no direct write grants. Why: prevents cheating and protects admin actions.
+- Admin role is granted only by the `auth.users` triggers to the owner's confirmed e-mail; never grant it from client code.
+- One `onAuthStateChange` listener, in `src/lib/auth.tsx`. Signed-in data is read client-side with `useMe()` (`src/lib/data.ts`).
+- Routes that render a `<Canvas>` use `ssr: false`.

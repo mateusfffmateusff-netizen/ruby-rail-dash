@@ -1,0 +1,70 @@
+export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king";
+
+export interface SkinDef {
+  id: string;
+  style: SkinStyle;
+  tagline: string;
+  body: string;
+  limbs: string;
+  head: string;
+  accent: string;
+  shoes: string;
+}
+
+// The five characters. Names and prices live in the database (table skins).
+export const SKINS: Record<string, SkinDef> = {
+  volt: {
+    id: "volt",
+    style: "runner",
+    tagline: "Corredor de rua com boné e mochila",
+    body: "#7c3aed",
+    limbs: "#1e1b4b",
+    head: "#f2c9a0",
+    accent: "#38bdf8",
+    shoes: "#f8fafc",
+  },
+  byte: {
+    id: "byte",
+    style: "robot",
+    tagline: "Robô de manutenção com antena",
+    body: "#3b82f6",
+    limbs: "#94a3b8",
+    head: "#cbd5e1",
+    accent: "#22d3ee",
+    shoes: "#1e293b",
+  },
+  kage: {
+    id: "kage",
+    style: "ninja",
+    tagline: "Ninja das sombras com katana",
+    body: "#15121f",
+    limbs: "#221c33",
+    head: "#15121f",
+    accent: "#a855f7",
+    shoes: "#0a0a12",
+  },
+  nova: {
+    id: "nova",
+    style: "astro",
+    tagline: "Astronauta com capacete dourado",
+    body: "#e2e8f0",
+    limbs: "#cbd5e1",
+    head: "#f1f5f9",
+    accent: "#fbbf24",
+    shoes: "#2563eb",
+  },
+  rex: {
+    id: "rex",
+    style: "king",
+    tagline: "Rei dos trilhos com coroa e capa",
+    body: "#fbbf24",
+    limbs: "#7c2d12",
+    head: "#e8b88a",
+    accent: "#e11d48",
+    shoes: "#fbbf24",
+  },
+};
+
+export const SKIN_IDS = Object.keys(SKINS);
+export const getSkin = (id: string | null | undefined): SkinDef =>
+  SKINS[id ?? "volt"] ?? SKINS["volt"]!;
