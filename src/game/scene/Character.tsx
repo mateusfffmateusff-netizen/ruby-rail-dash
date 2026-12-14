@@ -1,7 +1,12 @@
 import { useFrame } from "@react-three/fiber";
-import { useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { getSkin } from "../skins";
+import { blockyFaceTexture, blockyLogoTexture, nameTagTexture } from "./textures";
+
+const HAIR = "#2a1814";
+const HOODIE_DARK = "#a80e0e";
+const SPIKES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (i / 9) * Math.PI * 2 + 0.2);
 
 export interface Motion {
   mode: "idle" | "run" | "air" | "slide" | "dead";
@@ -18,6 +23,28 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
   const legR = useRef<Group>(null);
   const cape = useRef<Group>(null);
   const t = useRef(0);
+  const blocky = skin.style === "blocky";
+  const tex = useMemo(
+    () =>
+      blocky
+        ? {
+            face: blockyFaceTexture(skin.head, HAIR),
+            logo: blockyLogoTexture("#0d0d11"),
+            logoRed: blockyLogoTexture(skin.body),
+          }
+        : null,
+    [blocky, skin.head, skin.body],
+  );
+  const tag = useMemo(() => (skin.label ? nameTagTexture(skin.label) : null), [skin.label]);
+  useEffect(
+    () => () => {
+      tex?.face.dispose();
+      tex?.logo.dispose();
+      tex?.logoRed.dispose();
+      tag?.dispose();
+    },
+    [tex, tag],
+  );
 
   useFrame((_, deltaRaw) => {
     const dt = Math.min(deltaRaw, 0.05);
@@ -100,217 +127,366 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
 
   // The character faces -z (running away from the camera); the back is at +z.
   return (
-    <group ref={root}>
-      {/* torso */}
-      <mesh position={[0, 1.15, 0]} castShadow>
-        {skin.style === "robot" ? (
-          <boxGeometry args={[0.6, 0.62, 0.36]} />
-        ) : (
-          <capsuleGeometry args={[0.25, 0.3, 6, 14]} />
-        )}
-        {body}
-      </mesh>
-      {/* head */}
-      <mesh position={[0, 1.7, 0]} castShadow>
-        {skin.style === "robot" ? (
-          <boxGeometry args={[0.44, 0.38, 0.4]} />
-        ) : (
-          <sphereGeometry args={[0.23, 18, 14]} />
-        )}
-        <meshStandardMaterial
-          color={skin.head}
-          roughness={0.6}
-          metalness={skin.style === "robot" ? 0.7 : 0}
-        />
-      </mesh>
-      {/* arms */}
-      {([-1, 1] as const).map((side) => (
-        <group key={side} ref={side === -1 ? armL : armR} position={[side * 0.36, 1.38, 0]}>
-          <mesh position={[0, -0.25, 0]} castShadow>
-            <capsuleGeometry args={[0.085, 0.36, 4, 10]} />
-            {skin.style === "king" || skin.style === "runner" ? body : limbs}
-          </mesh>
-          <mesh position={[0, -0.5, 0]}>
-            <sphereGeometry args={[0.095, 10, 8]} />
-            <meshStandardMaterial
-              color={skin.style === "runner" || skin.style === "king" ? skin.head : skin.limbs}
-            />
-          </mesh>
-        </group>
-      ))}
-      {/* legs */}
-      {([-1, 1] as const).map((side) => (
-        <group key={side} ref={side === -1 ? legL : legR} position={[side * 0.15, 0.86, 0]}>
-          <mesh position={[0, -0.36, 0]} castShadow>
-            <capsuleGeometry args={[0.105, 0.46, 4, 10]} />
-            {limbs}
-          </mesh>
-          <mesh position={[0, -0.76, -0.06]} castShadow>
-            <boxGeometry args={[0.2, 0.16, 0.36]} />
-            <meshStandardMaterial
-              color={skin.shoes}
-              roughness={0.4}
-              emissive={skin.shoes}
-              emissiveIntensity={0.12}
-            />
-          </mesh>
-        </group>
-      ))}
+    <>
+      <group ref={root}>
+        {/* torso */}
+        <mesh position={[0, 1.15, 0]} castShadow>
+          {skin.style === "robot" ? (
+            <boxGeometry args={[0.6, 0.62, 0.36]} />
+          ) : blocky ? (
+            <boxGeometry args={[0.6, 0.64, 0.32]} />
+          ) : (
+            <capsuleGeometry args={[0.25, 0.3, 6, 14]} />
+          )}
+          {body}
+        </mesh>
+        {/* head */}
+        <mesh position={[0, 1.7, 0]} castShadow>
+          {skin.style === "robot" ? (
+            <boxGeometry args={[0.44, 0.38, 0.4]} />
+          ) : blocky ? (
+            <cylinderGeometry args={[0.22, 0.22, 0.4, 28]} />
+          ) : (
+            <sphereGeometry args={[0.23, 18, 14]} />
+          )}
+          <meshStandardMaterial
+            color={blocky ? "#ffffff" : skin.head}
+            map={tex?.face ?? null}
+            roughness={0.6}
+            metalness={skin.style === "robot" ? 0.7 : 0}
+          />
+        </mesh>
+        {/* arms */}
+        {([-1, 1] as const).map((side) => (
+          <group
+            key={side}
+            ref={side === -1 ? armL : armR}
+            position={[side * (blocky ? 0.425 : 0.36), 1.38, 0]}
+          >
+            {blocky ? (
+              <>
+                <mesh position={[0, -0.14, 0]} castShadow>
+                  <boxGeometry args={[0.25, 0.42, 0.27]} />
+                  {body}
+                </mesh>
+                {[-0.2, -0.3].map((y) => (
+                  <mesh key={y} position={[0, y, 0]}>
+                    <boxGeometry args={[0.256, 0.05, 0.276]} />
+                    {limbs}
+                  </mesh>
+                ))}
+                <mesh position={[0, -0.45, 0]} castShadow>
+                  <boxGeometry args={[0.235, 0.2, 0.255]} />
+                  <meshStandardMaterial color={skin.head} roughness={0.6} />
+                </mesh>
+              </>
+            ) : (
+              <>
+                <mesh position={[0, -0.25, 0]} castShadow>
+                  <capsuleGeometry args={[0.085, 0.36, 4, 10]} />
+                  {skin.style === "king" || skin.style === "runner" ? body : limbs}
+                </mesh>
+                <mesh position={[0, -0.5, 0]}>
+                  <sphereGeometry args={[0.095, 10, 8]} />
+                  <meshStandardMaterial
+                    color={
+                      skin.style === "runner" || skin.style === "king" ? skin.head : skin.limbs
+                    }
+                  />
+                </mesh>
+              </>
+            )}
+          </group>
+        ))}
+        {/* legs */}
+        {([-1, 1] as const).map((side) => (
+          <group key={side} ref={side === -1 ? legL : legR} position={[side * 0.15, 0.86, 0]}>
+            {blocky ? (
+              <>
+                <mesh position={[0, -0.34, 0]} castShadow>
+                  <boxGeometry args={[0.28, 0.62, 0.28]} />
+                  {limbs}
+                </mesh>
+                <mesh position={[side * 0.142, -0.34, 0]}>
+                  <boxGeometry args={[0.012, 0.62, 0.07]} />
+                  {body}
+                </mesh>
+                {side === -1 && tex && (
+                  <mesh position={[0, -0.47, -0.142]} rotation-y={Math.PI}>
+                    <planeGeometry args={[0.15, 0.15]} />
+                    <meshStandardMaterial map={tex.logoRed} transparent roughness={0.7} />
+                  </mesh>
+                )}
+                <mesh position={[0, -0.72, -0.06]} castShadow>
+                  <boxGeometry args={[0.29, 0.15, 0.4]} />
+                  <meshStandardMaterial color={skin.shoes} roughness={0.45} />
+                </mesh>
+                <mesh position={[0, -0.815, -0.06]}>
+                  <boxGeometry args={[0.305, 0.05, 0.42]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, -0.7, -0.262]}>
+                  <boxGeometry args={[0.24, 0.09, 0.012]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+              </>
+            ) : (
+              <>
+                <mesh position={[0, -0.36, 0]} castShadow>
+                  <capsuleGeometry args={[0.105, 0.46, 4, 10]} />
+                  {limbs}
+                </mesh>
+                <mesh position={[0, -0.76, -0.06]} castShadow>
+                  <boxGeometry args={[0.2, 0.16, 0.36]} />
+                  <meshStandardMaterial
+                    color={skin.shoes}
+                    roughness={0.4}
+                    emissive={skin.shoes}
+                    emissiveIntensity={0.12}
+                  />
+                </mesh>
+              </>
+            )}
+          </group>
+        ))}
 
-      {skin.style === "runner" && (
-        <>
-          <mesh position={[0, 1.8, 0]}>
-            <sphereGeometry args={[0.245, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
-            {glow}
-          </mesh>
-          <mesh position={[0, 1.8, -0.27]} rotation={[0.15, 0, 0]}>
-            <boxGeometry args={[0.3, 0.03, 0.22]} />
-            {glow}
-          </mesh>
-          <mesh position={[0, 1.2, 0.3]} castShadow>
-            <boxGeometry args={[0.4, 0.46, 0.2]} />
-            <meshStandardMaterial color="#1e1b4b" roughness={0.7} />
-          </mesh>
-          <mesh position={[0, 1.2, 0.405]}>
-            <boxGeometry args={[0.28, 0.06, 0.02]} />
-            {glow}
-          </mesh>
-        </>
-      )}
-      {skin.style === "robot" && (
-        <>
-          <mesh position={[0, 1.72, -0.205]}>
-            <boxGeometry args={[0.34, 0.1, 0.02]} />
-            {glow}
-          </mesh>
-          <mesh position={[0, 1.72, 0.205]}>
-            <boxGeometry args={[0.2, 0.06, 0.02]} />
-            {glow}
-          </mesh>
-          <mesh position={[0, 2.02, 0]}>
-            <cylinderGeometry args={[0.015, 0.015, 0.28, 6]} />
-            {limbs}
-          </mesh>
-          <mesh position={[0, 2.18, 0]}>
-            <sphereGeometry args={[0.06, 10, 8]} />
-            {glow}
-          </mesh>
-          <mesh position={[0, 1.18, 0.185]}>
-            <boxGeometry args={[0.36, 0.3, 0.02]} />
-            <meshStandardMaterial color="#0f172a" metalness={0.8} roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 1.18, 0.2]}>
-            <circleGeometry args={[0.08, 16]} />
-            {glow}
-          </mesh>
-        </>
-      )}
-      {skin.style === "ninja" && (
-        <>
-          <mesh position={[0, 1.76, 0]} rotation={[Math.PI / 2, 0, 0]}>
-            <torusGeometry args={[0.232, 0.035, 8, 20]} />
-            {glow}
-          </mesh>
-          {([-1, 1] as const).map((side) => (
-            <mesh key={side} position={[side * 0.07, 1.68, 0.36]} rotation={[0.5, side * 0.3, 0]}>
-              <boxGeometry args={[0.07, 0.02, 0.32]} />
+        {blocky && tex && (
+          <>
+            {/* hoodie: hem, hood, strings and the badge on chest and back */}
+            <mesh position={[0, 0.855, 0]}>
+              <boxGeometry args={[0.62, 0.07, 0.34]} />
+              <meshStandardMaterial color={HOODIE_DARK} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 1.4, 0.175]} rotation={[0.25, 0, 0]} castShadow>
+              <boxGeometry args={[0.42, 0.17, 0.1]} />
+              <meshStandardMaterial color={HOODIE_DARK} roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 1.455, -0.05]}>
+              <boxGeometry args={[0.36, 0.035, 0.24]} />
+              {limbs}
+            </mesh>
+            {([-1, 1] as const).map((side) => (
+              <mesh key={side} position={[side * 0.085, 1.37, -0.164]}>
+                <boxGeometry args={[0.016, 0.17, 0.012]} />
+                {limbs}
+              </mesh>
+            ))}
+            <mesh position={[0, 1.13, -0.162]} rotation-y={Math.PI}>
+              <planeGeometry args={[0.36, 0.36]} />
+              <meshStandardMaterial map={tex.logo} transparent roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 1.11, 0.162]}>
+              <planeGeometry args={[0.36, 0.36]} />
+              <meshStandardMaterial map={tex.logo} transparent roughness={0.7} />
+            </mesh>
+            {/* headband with knot and tails */}
+            <mesh position={[0, 1.8, 0]}>
+              <cylinderGeometry args={[0.228, 0.228, 0.075, 28]} />
+              {body}
+            </mesh>
+            <mesh position={[0, 1.8, 0.24]}>
+              <boxGeometry args={[0.1, 0.09, 0.05]} />
+              {body}
+            </mesh>
+            {([-1, 1] as const).map((side) => (
+              <mesh
+                key={side}
+                position={[side * 0.06, 1.66, 0.26]}
+                rotation={[0.12, 0, side * 0.28]}
+              >
+                <boxGeometry args={[0.07, 0.26, 0.02]} />
+                {body}
+              </mesh>
+            ))}
+            {/* spiky hair */}
+            <mesh position={[0, 1.88, 0]} scale={[1, 0.55, 1]}>
+              <sphereGeometry args={[0.25, 16, 10]} />
+              <meshStandardMaterial color={HAIR} roughness={0.85} />
+            </mesh>
+            {SPIKES.map((a) => (
+              <mesh
+                key={a}
+                position={[Math.cos(a) * 0.17, 1.97, Math.sin(a) * 0.17]}
+                rotation={[Math.sin(a) * 0.7, 0, -Math.cos(a) * 0.7]}
+              >
+                <coneGeometry args={[0.1, 0.24, 6]} />
+                <meshStandardMaterial color={HAIR} roughness={0.85} flatShading />
+              </mesh>
+            ))}
+            {(
+              [
+                [0, 2.04, 0, 0.12],
+                [-0.09, 2.02, -0.06, -0.25],
+                [0.09, 2.02, 0.05, 0.3],
+              ] as const
+            ).map(([x, y, z, tilt]) => (
+              <mesh key={x} position={[x, y, z]} rotation={[0, 0, tilt]}>
+                <coneGeometry args={[0.1, 0.24, 6]} />
+                <meshStandardMaterial color={HAIR} roughness={0.85} flatShading />
+              </mesh>
+            ))}
+          </>
+        )}
+        {skin.style === "runner" && (
+          <>
+            <mesh position={[0, 1.8, 0]}>
+              <sphereGeometry args={[0.245, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
               {glow}
             </mesh>
-          ))}
-          <mesh position={[0, 1.7, -0.215]}>
-            <boxGeometry args={[0.26, 0.05, 0.02]} />
-            <meshStandardMaterial color="#f2c9a0" />
-          </mesh>
-          <mesh position={[0.02, 1.3, 0.28]} rotation={[0, 0, 0.75]} castShadow>
-            <boxGeometry args={[0.05, 1.05, 0.04]} />
-            <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
-          </mesh>
-          <mesh position={[0, 0.98, 0]}>
-            <cylinderGeometry args={[0.265, 0.265, 0.07, 14]} />
-            {glow}
-          </mesh>
-        </>
-      )}
-      {skin.style === "astro" && (
-        <>
-          <mesh position={[0, 1.72, 0]}>
-            <sphereGeometry args={[0.31, 20, 16]} />
-            <meshStandardMaterial color="#f8fafc" roughness={0.25} metalness={0.2} />
-          </mesh>
-          <mesh position={[0, 1.73, -0.13]}>
-            <sphereGeometry args={[0.22, 16, 12]} />
-            <meshStandardMaterial
-              color={skin.accent}
-              metalness={1}
-              roughness={0.12}
-              emissive={skin.accent}
-              emissiveIntensity={0.25}
-            />
-          </mesh>
-          <mesh position={[0, 1.2, 0.32]} castShadow>
-            <boxGeometry args={[0.46, 0.56, 0.24]} />
-            <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
-          </mesh>
-          {([-1, 1] as const).map((side) => (
-            <mesh key={side} position={[side * 0.13, 0.9, 0.34]}>
-              <cylinderGeometry args={[0.06, 0.09, 0.14, 10]} />
-              <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2} />
+            <mesh position={[0, 1.8, -0.27]} rotation={[0.15, 0, 0]}>
+              <boxGeometry args={[0.3, 0.03, 0.22]} />
+              {glow}
             </mesh>
-          ))}
-          <mesh position={[0, 1.02, 0]}>
-            <cylinderGeometry args={[0.27, 0.27, 0.06, 14]} />
-            <meshStandardMaterial color="#2563eb" />
-          </mesh>
-        </>
-      )}
-      {skin.style === "king" && (
-        <>
-          <mesh position={[0, 1.95, 0]}>
-            <cylinderGeometry args={[0.21, 0.18, 0.13, 12, 1, true]} />
-            <meshStandardMaterial
-              color="#fde047"
-              metalness={1}
-              roughness={0.2}
-              emissive="#f59e0b"
-              emissiveIntensity={0.4}
-              side={2}
-            />
-          </mesh>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <mesh
-              key={i}
-              position={[
-                Math.cos((i / 6) * Math.PI * 2) * 0.2,
-                2.07,
-                Math.sin((i / 6) * Math.PI * 2) * 0.2,
-              ]}
-            >
-              <coneGeometry args={[0.045, 0.14, 6]} />
+            <mesh position={[0, 1.2, 0.3]} castShadow>
+              <boxGeometry args={[0.4, 0.46, 0.2]} />
+              <meshStandardMaterial color="#1e1b4b" roughness={0.7} />
+            </mesh>
+            <mesh position={[0, 1.2, 0.405]}>
+              <boxGeometry args={[0.28, 0.06, 0.02]} />
+              {glow}
+            </mesh>
+          </>
+        )}
+        {skin.style === "robot" && (
+          <>
+            <mesh position={[0, 1.72, -0.205]}>
+              <boxGeometry args={[0.34, 0.1, 0.02]} />
+              {glow}
+            </mesh>
+            <mesh position={[0, 1.72, 0.205]}>
+              <boxGeometry args={[0.2, 0.06, 0.02]} />
+              {glow}
+            </mesh>
+            <mesh position={[0, 2.02, 0]}>
+              <cylinderGeometry args={[0.015, 0.015, 0.28, 6]} />
+              {limbs}
+            </mesh>
+            <mesh position={[0, 2.18, 0]}>
+              <sphereGeometry args={[0.06, 10, 8]} />
+              {glow}
+            </mesh>
+            <mesh position={[0, 1.18, 0.185]}>
+              <boxGeometry args={[0.36, 0.3, 0.02]} />
+              <meshStandardMaterial color="#0f172a" metalness={0.8} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 1.18, 0.2]}>
+              <circleGeometry args={[0.08, 16]} />
+              {glow}
+            </mesh>
+          </>
+        )}
+        {skin.style === "ninja" && (
+          <>
+            <mesh position={[0, 1.76, 0]} rotation={[Math.PI / 2, 0, 0]}>
+              <torusGeometry args={[0.232, 0.035, 8, 20]} />
+              {glow}
+            </mesh>
+            {([-1, 1] as const).map((side) => (
+              <mesh key={side} position={[side * 0.07, 1.68, 0.36]} rotation={[0.5, side * 0.3, 0]}>
+                <boxGeometry args={[0.07, 0.02, 0.32]} />
+                {glow}
+              </mesh>
+            ))}
+            <mesh position={[0, 1.7, -0.215]}>
+              <boxGeometry args={[0.26, 0.05, 0.02]} />
+              <meshStandardMaterial color="#f2c9a0" />
+            </mesh>
+            <mesh position={[0.02, 1.3, 0.28]} rotation={[0, 0, 0.75]} castShadow>
+              <boxGeometry args={[0.05, 1.05, 0.04]} />
+              <meshStandardMaterial color="#cbd5e1" metalness={0.9} roughness={0.2} />
+            </mesh>
+            <mesh position={[0, 0.98, 0]}>
+              <cylinderGeometry args={[0.265, 0.265, 0.07, 14]} />
+              {glow}
+            </mesh>
+          </>
+        )}
+        {skin.style === "astro" && (
+          <>
+            <mesh position={[0, 1.72, 0]}>
+              <sphereGeometry args={[0.31, 20, 16]} />
+              <meshStandardMaterial color="#f8fafc" roughness={0.25} metalness={0.2} />
+            </mesh>
+            <mesh position={[0, 1.73, -0.13]}>
+              <sphereGeometry args={[0.22, 16, 12]} />
+              <meshStandardMaterial
+                color={skin.accent}
+                metalness={1}
+                roughness={0.12}
+                emissive={skin.accent}
+                emissiveIntensity={0.25}
+              />
+            </mesh>
+            <mesh position={[0, 1.2, 0.32]} castShadow>
+              <boxGeometry args={[0.46, 0.56, 0.24]} />
+              <meshStandardMaterial color="#94a3b8" metalness={0.5} roughness={0.4} />
+            </mesh>
+            {([-1, 1] as const).map((side) => (
+              <mesh key={side} position={[side * 0.13, 0.9, 0.34]}>
+                <cylinderGeometry args={[0.06, 0.09, 0.14, 10]} />
+                <meshStandardMaterial color="#38bdf8" emissive="#38bdf8" emissiveIntensity={2} />
+              </mesh>
+            ))}
+            <mesh position={[0, 1.02, 0]}>
+              <cylinderGeometry args={[0.27, 0.27, 0.06, 14]} />
+              <meshStandardMaterial color="#2563eb" />
+            </mesh>
+          </>
+        )}
+        {skin.style === "king" && (
+          <>
+            <mesh position={[0, 1.95, 0]}>
+              <cylinderGeometry args={[0.21, 0.18, 0.13, 12, 1, true]} />
               <meshStandardMaterial
                 color="#fde047"
                 metalness={1}
                 roughness={0.2}
                 emissive="#f59e0b"
                 emissiveIntensity={0.4}
+                side={2}
               />
             </mesh>
-          ))}
-          <mesh position={[0, 1.96, -0.2]}>
-            <octahedronGeometry args={[0.055]} />
-            {glow}
-          </mesh>
-          <group ref={cape} position={[0, 1.45, 0.24]}>
-            <mesh position={[0, -0.5, 0.02]} castShadow>
-              <boxGeometry args={[0.66, 1, 0.04]} />
-              <meshStandardMaterial color={skin.accent} roughness={0.8} />
+            {[0, 1, 2, 3, 4, 5].map((i) => (
+              <mesh
+                key={i}
+                position={[
+                  Math.cos((i / 6) * Math.PI * 2) * 0.2,
+                  2.07,
+                  Math.sin((i / 6) * Math.PI * 2) * 0.2,
+                ]}
+              >
+                <coneGeometry args={[0.045, 0.14, 6]} />
+                <meshStandardMaterial
+                  color="#fde047"
+                  metalness={1}
+                  roughness={0.2}
+                  emissive="#f59e0b"
+                  emissiveIntensity={0.4}
+                />
+              </mesh>
+            ))}
+            <mesh position={[0, 1.96, -0.2]}>
+              <octahedronGeometry args={[0.055]} />
+              {glow}
             </mesh>
-          </group>
-          <mesh position={[0, 1.45, 0]}>
-            <cylinderGeometry args={[0.3, 0.3, 0.08, 14]} />
-            <meshStandardMaterial color="#fff7ed" roughness={0.9} />
-          </mesh>
-        </>
+            <group ref={cape} position={[0, 1.45, 0.24]}>
+              <mesh position={[0, -0.5, 0.02]} castShadow>
+                <boxGeometry args={[0.66, 1, 0.04]} />
+                <meshStandardMaterial color={skin.accent} roughness={0.8} />
+              </mesh>
+            </group>
+            <mesh position={[0, 1.45, 0]}>
+              <cylinderGeometry args={[0.3, 0.3, 0.08, 14]} />
+              <meshStandardMaterial color="#fff7ed" roughness={0.9} />
+            </mesh>
+          </>
+        )}
+      </group>
+      {tag && (
+        <sprite position={[0, 2.42, 0]} scale={[1.2, 0.3, 1]}>
+          <spriteMaterial map={tag} transparent depthWrite={false} fog={false} toneMapped={false} />
+        </sprite>
       )}
-    </group>
+    </>
   );
 }

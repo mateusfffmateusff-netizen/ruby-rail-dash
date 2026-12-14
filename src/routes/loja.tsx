@@ -19,12 +19,12 @@ export const Route = createFileRoute("/loja")({
       {
         name: "description",
         content:
-          "Compre e equipe os 5 personagens do Neon Rails com as moedas que você ganha correndo.",
+          "Compre e equipe os personagens do Neon Rails com as moedas que você ganha correndo.",
       },
       { property: "og:title", content: "Loja de personagens — Neon Rails" },
       {
         property: "og:description",
-        content: "Cinco personagens para comprar e equipar com moedas.",
+        content: "Personagens para comprar e equipar com moedas.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -64,7 +64,7 @@ function Shop() {
   return (
     <SiteShell
       title="Loja"
-      subtitle="Cinco personagens. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Seis personagens. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

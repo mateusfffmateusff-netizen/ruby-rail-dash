@@ -142,3 +142,117 @@ export function hazardTexture(): CanvasTexture {
   }
   return finish(c);
 }
+
+function plain(c: HTMLCanvasElement): CanvasTexture {
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+// Head wrap for the blocky skin (cylinder UV): face centred on u = 0.5 (front), hair on the back half.
+export function blockyFaceTexture(skinTone: string, hair: string): CanvasTexture {
+  const [c, g] = canvas(1024, 296);
+  g.fillStyle = skinTone;
+  g.fillRect(0, 0, 1024, 296);
+  g.fillStyle = hair;
+  g.fillRect(0, 0, 250, 296);
+  g.fillRect(774, 0, 250, 296);
+  g.fillRect(250, 0, 60, 150);
+  g.fillRect(714, 0, 60, 150);
+  g.fillRect(0, 0, 1024, 40);
+  const ink = "#16110f";
+  g.lineCap = "round";
+  g.lineJoin = "round";
+  // angry brows
+  g.strokeStyle = ink;
+  g.lineWidth = 15;
+  for (const d of [-1, 1]) {
+    g.beginPath();
+    g.moveTo(512 + d * 96, 104);
+    g.lineTo(512 + d * 26, 132);
+    g.stroke();
+  }
+  // eyes
+  for (const d of [-1, 1]) {
+    g.fillStyle = ink;
+    g.beginPath();
+    g.ellipse(512 + d * 56, 160, 15, 21, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#fff";
+    g.beginPath();
+    g.arc(512 + d * 56 - 5, 152, 5, 0, Math.PI * 2);
+    g.fill();
+  }
+  // confident grin with teeth
+  g.beginPath();
+  g.moveTo(440, 208);
+  g.quadraticCurveTo(520, 232, 596, 196);
+  g.quadraticCurveTo(580, 262, 500, 262);
+  g.quadraticCurveTo(452, 256, 440, 208);
+  g.closePath();
+  g.fillStyle = "#fff";
+  g.fill();
+  g.lineWidth = 8;
+  g.strokeStyle = ink;
+  g.stroke();
+  g.lineWidth = 4;
+  for (const x of [476, 508, 540, 568]) {
+    g.beginPath();
+    g.moveTo(x, 218);
+    g.lineTo(x - 3, 258);
+    g.stroke();
+  }
+  return plain(c);
+}
+
+// Round badge with a slanted "E" and a lightning cut, on a transparent background.
+export function blockyLogoTexture(color: string): CanvasTexture {
+  const [c, g] = canvas(256, 256);
+  g.strokeStyle = color;
+  g.fillStyle = color;
+  g.lineWidth = 20;
+  g.beginPath();
+  g.arc(128, 128, 104, -0.55, Math.PI * 1.72);
+  g.stroke();
+  g.save();
+  g.translate(128, 128);
+  g.transform(1, 0, -0.32, 1, 0, 0);
+  g.fillRect(-42, -66, 104, 28);
+  g.fillRect(-42, -14, 84, 26);
+  g.fillRect(-42, 40, 104, 28);
+  g.fillRect(-48, -66, 34, 134);
+  g.restore();
+  // lightning tail that breaks out of the ring
+  g.beginPath();
+  g.moveTo(20, 150);
+  g.lineTo(104, 104);
+  g.lineTo(92, 138);
+  g.lineTo(150, 118);
+  g.lineTo(40, 196);
+  g.lineTo(70, 150);
+  g.closePath();
+  g.fill();
+  return plain(c);
+}
+
+// Floating name above a character: white slanted letters with a red outline.
+export function nameTagTexture(text: string): CanvasTexture {
+  const [c, g] = canvas(512, 128);
+  g.font = "italic 900 84px 'Arial Black', Impact, system-ui, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.lineJoin = "round";
+  const fit = Math.min(1, 470 / g.measureText(text).width);
+  g.translate(256, 66);
+  g.scale(fit, 1);
+  g.lineWidth = 22;
+  g.strokeStyle = "#e01414";
+  g.strokeText(text, 0, 0);
+  g.lineWidth = 12;
+  g.strokeStyle = "#0b0b0f";
+  g.strokeText(text, 0, 0);
+  g.fillStyle = "#fff";
+  g.fillText(text, 0, 0);
+  return plain(c);
+}

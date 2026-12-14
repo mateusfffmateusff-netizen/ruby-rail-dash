@@ -1,4 +1,4 @@
-export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king";
+export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky";
 
 export interface SkinDef {
   id: string;
@@ -9,9 +9,11 @@ export interface SkinDef {
   head: string;
   accent: string;
   shoes: string;
+  /** Name shown floating above the character. */
+  label?: string;
 }
 
-// The five characters. Names and prices live in the database (table skins).
+// The characters. Names and prices live in the database (table skins).
 export const SKINS: Record<string, SkinDef> = {
   volt: {
     id: "volt",
@@ -62,6 +64,17 @@ export const SKINS: Record<string, SkinDef> = {
     head: "#e8b88a",
     accent: "#e11d48",
     shoes: "#fbbf24",
+  },
+  enaljack: {
+    id: "enaljack",
+    style: "blocky",
+    tagline: "Moletom vermelho, faixa na testa e cabelo espetado",
+    body: "#e01414",
+    limbs: "#0d0d11",
+    head: "#f2c9a0",
+    accent: "#0d0d11",
+    shoes: "#e01414",
+    label: "ENALJACK",
   },
 };
 
