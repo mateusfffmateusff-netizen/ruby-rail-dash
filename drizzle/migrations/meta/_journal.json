@@ -8,6 +8,13 @@
       "when": 1797223918529,
       "tag": "0000_neon_rails_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797225120913,
+      "tag": "0001_profiles_equipped_skin_index",
+      "breakpoints": true
     }
   ]
 }

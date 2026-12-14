@@ -1,0 +1,1 @@
+create index if not exists profiles_equipped_skin_idx on public.profiles (equipped_skin);
