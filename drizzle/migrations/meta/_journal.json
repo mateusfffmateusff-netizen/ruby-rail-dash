@@ -15,6 +15,13 @@
       "when": 1797225120913,
       "tag": "0001_profiles_equipped_skin_index",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797309051908,
+      "tag": "0002_skins_purchasable",
+      "breakpoints": true
     }
   ]
 }

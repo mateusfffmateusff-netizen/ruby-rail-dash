@@ -6,6 +6,7 @@ import { blockyFaceTexture, blockyLogoTexture, nameTagTexture } from "./textures
 
 const HAIR = "#2a1814";
 const HOODIE_DARK = "#a80e0e";
+const MAGE_BLUE = "#60a5fa";
 const SPIKES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (i / 9) * Math.PI * 2 + 0.2);
 
 export interface Motion {
@@ -24,6 +25,7 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
   const cape = useRef<Group>(null);
   const t = useRef(0);
   const blocky = skin.style === "blocky";
+  const mage = skin.style === "mage";
   const tex = useMemo(
     () =>
       blocky
@@ -153,7 +155,7 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
             color={blocky ? "#ffffff" : skin.head}
             map={tex?.face ?? null}
             roughness={0.6}
-            metalness={skin.style === "robot" ? 0.7 : 0}
+            metalness={skin.style === "robot" || mage ? 0.7 : 0}
           />
         </mesh>
         {/* arms */}
@@ -184,16 +186,28 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
               <>
                 <mesh position={[0, -0.25, 0]} castShadow>
                   <capsuleGeometry args={[0.085, 0.36, 4, 10]} />
-                  {skin.style === "king" || skin.style === "runner" ? body : limbs}
+                  {skin.style === "king" || skin.style === "runner" || mage ? body : limbs}
                 </mesh>
                 <mesh position={[0, -0.5, 0]}>
                   <sphereGeometry args={[0.095, 10, 8]} />
                   <meshStandardMaterial
                     color={
-                      skin.style === "runner" || skin.style === "king" ? skin.head : skin.limbs
+                      mage
+                        ? MAGE_BLUE
+                        : skin.style === "runner" || skin.style === "king"
+                          ? skin.head
+                          : skin.limbs
                     }
+                    emissive={mage ? MAGE_BLUE : "#000000"}
+                    emissiveIntensity={mage ? 1.2 : 0}
                   />
                 </mesh>
+                {mage && (
+                  <mesh position={[0, -0.37, 0]}>
+                    <cylinderGeometry args={[0.092, 0.092, 0.035, 10]} />
+                    {glow}
+                  </mesh>
+                )}
               </>
             )}
           </group>
@@ -245,6 +259,12 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
                     emissiveIntensity={0.12}
                   />
                 </mesh>
+                {mage && (
+                  <mesh position={[0, -0.85, -0.06]}>
+                    <boxGeometry args={[0.215, 0.035, 0.375]} />
+                    {glow}
+                  </mesh>
+                )}
               </>
             )}
           </group>
@@ -478,6 +498,71 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
             <mesh position={[0, 1.45, 0]}>
               <cylinderGeometry args={[0.3, 0.3, 0.08, 14]} />
               <meshStandardMaterial color="#fff7ed" roughness={0.9} />
+            </mesh>
+          </>
+        )}
+        {mage && (
+          <>
+            {/* hood, open at the front, with a pointed tip */}
+            <mesh position={[0, 1.72, 0.03]} castShadow>
+              <sphereGeometry args={[0.285, 20, 14, Math.PI * 1.5 + 0.62, Math.PI * 2 - 1.24]} />
+              <meshStandardMaterial color={skin.body} roughness={0.75} side={2} />
+            </mesh>
+            <mesh position={[0, 1.93, 0.14]} rotation={[0.85, 0, 0]}>
+              <coneGeometry args={[0.13, 0.3, 8]} />
+              <meshStandardMaterial color={skin.body} roughness={0.75} />
+            </mesh>
+            {/* glowing eye slits on the gold mask */}
+            {([-1, 1] as const).map((side) => (
+              <mesh
+                key={side}
+                position={[side * 0.085, 1.73, -0.218]}
+                rotation={[0, 0, side * 0.3]}
+              >
+                <boxGeometry args={[0.075, 0.022, 0.03]} />
+                <meshStandardMaterial
+                  color={MAGE_BLUE}
+                  emissive={MAGE_BLUE}
+                  emissiveIntensity={2.2}
+                />
+              </mesh>
+            ))}
+            {/* collar, belt and chest rune */}
+            <mesh position={[0, 1.44, 0]}>
+              <cylinderGeometry args={[0.27, 0.34, 0.11, 14]} />
+              {body}
+            </mesh>
+            <mesh position={[0, 0.98, 0]}>
+              <cylinderGeometry args={[0.262, 0.262, 0.05, 14]} />
+              <meshStandardMaterial color={skin.head} metalness={0.8} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, 1.2, -0.25]} scale={[1, 1.4, 0.25]}>
+              <octahedronGeometry args={[0.075]} />
+              {glow}
+            </mesh>
+            {/* short mantle with a rune on the back */}
+            <group ref={cape} position={[0, 1.45, 0.24]}>
+              <mesh position={[0, -0.34, 0.02]} castShadow>
+                <boxGeometry args={[0.6, 0.68, 0.04]} />
+                {body}
+              </mesh>
+              <mesh position={[0, -0.3, 0.045]} rotation={[0, 0, Math.PI / 4]}>
+                <boxGeometry args={[0.17, 0.17, 0.012]} />
+                {glow}
+              </mesh>
+              <mesh position={[0, -0.665, 0.02]}>
+                <boxGeometry args={[0.6, 0.03, 0.045]} />
+                {glow}
+              </mesh>
+            </group>
+            {/* energy ring floating behind the head */}
+            <mesh position={[0, 1.86, 0.4]}>
+              <torusGeometry args={[0.21, 0.016, 8, 28]} />
+              <meshStandardMaterial
+                color={MAGE_BLUE}
+                emissive={MAGE_BLUE}
+                emissiveIntensity={2.2}
+              />
             </mesh>
           </>
         )}

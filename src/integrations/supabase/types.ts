@@ -356,6 +356,7 @@ export type Database = {
           id: string
           name: string
           price: number
+          purchasable: boolean
           sort: number
         }
         ComputedFields: never
@@ -363,12 +364,14 @@ export type Database = {
           id: string
           name: string
           price?: number
+          purchasable?: boolean
           sort?: number
         }
         Update: {
           id?: string
           name?: string
           price?: number
+          purchasable?: boolean
           sort?: number
         }
         Relationships: []

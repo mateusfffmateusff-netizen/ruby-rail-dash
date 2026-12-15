@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check, Lock } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -44,6 +44,7 @@ function Shop() {
   const owned = me ? me.ownedSkins.includes(selectedId) : selectedId === "volt";
   const equipped = (me?.profile.equipped_skin ?? "volt") === selectedId;
   const coins = me?.profile.coins ?? 0;
+  const exclusive = selected?.purchasable === false;
 
   const act = async (kind: "buy" | "equip") => {
     setBusy(true);
@@ -64,7 +65,7 @@ function Shop() {
   return (
     <SiteShell
       title="Loja"
-      subtitle="Seis personagens. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Sete personagens. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -79,7 +80,17 @@ function Shop() {
             <h2 className="text-2xl font-bold">{selected?.name ?? "..."}</h2>
             <p className="text-sm text-muted-foreground">{getSkin(selectedId).tagline}</p>
             <div className="mt-4">
-              {!user ? (
+              {exclusive && !owned ? (
+                <div className="grid gap-3">
+                  <p className="text-sm text-muted-foreground">
+                    <span className="font-semibold text-gold">Exclusivo.</span> Disponível por
+                    código ou passe VIP.
+                  </p>
+                  <Button asChild variant="hero" size="lg" className="w-full">
+                    <Link to="/codigos">Resgatar código</Link>
+                  </Button>
+                </div>
+              ) : !user ? (
                 <p className="text-sm text-muted-foreground">
                   Entre na sua conta para comprar e equipar personagens.
                 </p>
@@ -145,6 +156,8 @@ function Shop() {
                       <span className="text-azure">Equipado</span>
                     ) : has ? (
                       <span className="text-muted-foreground">Comprado</span>
+                    ) : !s.purchasable ? (
+                      <span className="text-gold">Exclusivo</span>
                     ) : (
                       <span className="flex items-center gap-1 text-gold">
                         <Lock className="size-3.5" /> {s.price}

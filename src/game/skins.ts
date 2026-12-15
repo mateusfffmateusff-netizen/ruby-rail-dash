@@ -1,4 +1,4 @@
-export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky";
+export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky" | "mage";
 
 export interface SkinDef {
   id: string;
@@ -75,6 +75,16 @@ export const SKINS: Record<string, SkinDef> = {
     accent: "#0d0d11",
     shoes: "#e01414",
     label: "ENALJACK",
+  },
+  eclipse: {
+    id: "eclipse",
+    style: "mage",
+    tagline: "Feiticeiro encapuzado com máscara dourada e runas",
+    body: "#2a1250",
+    limbs: "#0e0b1a",
+    head: "#d9a521",
+    accent: "#a855f7",
+    shoes: "#141021",
   },
 };
 
