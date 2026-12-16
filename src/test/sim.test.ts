@@ -17,6 +17,25 @@ describe("reward", () => {
 });
 
 describe("sim", () => {
+  it("never shows three trains side by side, only two", () => {
+    for (const seed of [3, 7, 11, 19, 42]) {
+      const s = createSim(seed);
+      for (let i = 0; i < 60 * 300; i++) {
+        step(s, 1 / 60);
+        s.dead = false; // ghost run: keep generating
+        s.cause = null;
+        const trains = s.entities.filter((e) => e.kind === "train" && e.z - e.len / 2 < 2);
+        for (const t of trains) {
+          const lanes = new Set(
+            trains
+              .filter((o) => Math.abs(o.z - t.z) < (o.len + t.len) / 2 + 1)
+              .map((o) => o.lane),
+          );
+          expect(lanes.size).toBeLessThanOrEqual(2);
+        }
+      }
+    }
+  });
   it("collecting a coin ends the run", () => {
     const s = createSim(1);
     s.entities.push({ id: 999, kind: "coin", lane: 1, z: -3, len: 0.7, vz: 0, variant: 0 });

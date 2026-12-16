@@ -18,6 +18,7 @@ export const PLAYER_HALF_D = 0.3;
 export const SPAWN_Z = -110;
 export const DESPAWN_Z = 30;
 export const TRAIN_MARGIN = 0.75; // seconds with every lane train-free between train groups
+export const MAX_ABREAST = 2; // trains allowed side by side at any point of the track
 export const TRAIN_H = 3.1;
 export const BARRIER_H = 0.95;
 export const BAR_BOTTOM = 1.1;
@@ -51,7 +52,8 @@ export interface SimState {
   entities: Entity[];
   nextId: number;
   nextSpawnAt: number; // distance at which the next row spawns
-  trainWindows: { a: number; b: number; lanes: number[] }[]; // when a train group covers z = 0
+  // when a train group covers z = 0; beside = trains of other groups that pass alongside it on the way
+  trainWindows: { a: number; b: number; lanes: number[]; beside: number }[];
   dead: boolean;
   cause: DeathCause | null;
   seed: number;
@@ -128,22 +130,31 @@ function spawnTrains(s: SimState): boolean {
   const tExit = s.time + (-(z - len / 2) + 1) / rel;
   // Lanes of trains that were spawned earlier but arrive later: sharing one would mean driving through it.
   const taken = new Set<number>();
+  const passed: SimState["trainWindows"] = [];
+  // Never more than MAX_ABREAST trains side by side, anywhere on the track: count the ones this group overtakes.
+  let room = MAX_ABREAST;
   for (const w of s.trainWindows) {
     if (tEnter < w.b + TRAIN_MARGIN && tExit > w.a - TRAIN_MARGIN) return false;
-    if (w.a > tEnter) for (const l of w.lanes) taken.add(l);
+    if (w.a > tEnter) {
+      for (const l of w.lanes) taken.add(l);
+      passed.push(w);
+      room = Math.min(room, MAX_ABREAST - w.lanes.length - w.beside);
+    }
   }
+  room = Math.min(room, MAX_ABREAST - taken.size);
   const free = [0, 1, 2].filter((l) => !taken.has(l));
-  if (free.length === 0) return false;
+  if (free.length === 0 || room < 1) return false;
   const first = free[Math.floor(rand(s) * free.length)] ?? 0;
   const lanes = [first];
   add(s, "train", first, z, len, vz);
   const others = free.filter((l) => l !== first);
-  if (others.length > 0 && rand(s) < 0.4) {
+  if (room >= 2 && others.length > 0 && rand(s) < 0.4) {
     const second = others[Math.floor(rand(s) * others.length)] ?? 0;
     lanes.push(second);
     add(s, "train", second, z, len, vz);
   }
-  s.trainWindows.push({ a: tEnter, b: tExit, lanes });
+  for (const w of passed) w.beside += lanes.length;
+  s.trainWindows.push({ a: tEnter, b: tExit, lanes, beside: taken.size });
   return true;
 }
 
