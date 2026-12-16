@@ -36,3 +36,4 @@ use the editor.
 - Admin role is granted only by the `auth.users` triggers to the owner's confirmed e-mail; never grant it from client code.
 - One `onAuthStateChange` listener, in `src/lib/auth.tsx`. Signed-in data is read client-side with `useMe()` (`src/lib/data.ts`).
 - Routes that render a `<Canvas>` use `ssr: false`.
+- Block-bodied characters (`blocky`, `street` styles) share one torso/head/limb rig in `src/game/scene/Character.tsx`; a new block character adds a style and its own clothes, not a new rig. Why: keeps animations identical and the model light.

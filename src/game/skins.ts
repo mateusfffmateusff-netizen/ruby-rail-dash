@@ -1,4 +1,4 @@
-export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky" | "mage";
+export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky" | "mage" | "street";
 
 export interface SkinDef {
   id: string;
@@ -11,6 +11,8 @@ export interface SkinDef {
   shoes: string;
   /** Name shown floating above the character. */
   label?: string;
+  /** Outline colour of that name; red when omitted. */
+  labelColor?: string;
 }
 
 // The characters. Names and prices live in the database (table skins).
@@ -75,6 +77,18 @@ export const SKINS: Record<string, SkinDef> = {
     accent: "#0d0d11",
     shoes: "#e01414",
     label: "ENALJACK",
+  },
+  yuri22: {
+    id: "yuri22",
+    style: "street",
+    tagline: "Óculos escuros, correntes, tatuagens e calça cargo",
+    body: "#0b0b0e",
+    limbs: "#0e0e12",
+    head: "#e2ad84",
+    accent: "#d1d5db",
+    shoes: "#0b0b0e",
+    label: "YURI 22",
+    labelColor: "#6b7280",
   },
   eclipse: {
     id: "eclipse",

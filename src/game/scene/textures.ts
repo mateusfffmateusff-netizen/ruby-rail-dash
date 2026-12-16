@@ -236,8 +236,8 @@ export function blockyLogoTexture(color: string): CanvasTexture {
   return plain(c);
 }
 
-// Floating name above a character: white slanted letters with a red outline.
-export function nameTagTexture(text: string): CanvasTexture {
+// Floating name above a character: white slanted letters with a coloured outline.
+export function nameTagTexture(text: string, outline = "#e01414"): CanvasTexture {
   const [c, g] = canvas(512, 128);
   g.font = "italic 900 84px 'Arial Black', Impact, system-ui, sans-serif";
   g.textAlign = "center";
@@ -247,12 +247,65 @@ export function nameTagTexture(text: string): CanvasTexture {
   g.translate(256, 66);
   g.scale(fit, 1);
   g.lineWidth = 22;
-  g.strokeStyle = "#e01414";
+  g.strokeStyle = outline;
   g.strokeText(text, 0, 0);
   g.lineWidth = 12;
   g.strokeStyle = "#0b0b0f";
   g.strokeText(text, 0, 0);
   g.fillStyle = "#fff";
   g.fillText(text, 0, 0);
+  return plain(c);
+}
+
+// Head wrap for the street skin (cylinder UV, front at u = 0.5): bare face with a dark fade on the sides and back.
+export function streetFaceTexture(skinTone: string, fade: string): CanvasTexture {
+  const [c, g] = canvas(1024, 296);
+  g.fillStyle = skinTone;
+  g.fillRect(0, 0, 1024, 296);
+  const grad = g.createLinearGradient(0, 0, 0, 230);
+  grad.addColorStop(0, fade);
+  grad.addColorStop(0.6, fade);
+  grad.addColorStop(1, "rgba(46,35,30,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 300, 230);
+  g.fillRect(724, 0, 300, 230);
+  g.fillStyle = fade;
+  g.fillRect(0, 0, 1024, 46);
+  return plain(c);
+}
+
+// Skin covered in abstract dark ink, for tattooed arms and neck.
+export function tattooTexture(skinTone: string): CanvasTexture {
+  const [c, g] = canvas(256, 256);
+  g.fillStyle = skinTone;
+  g.fillRect(0, 0, 256, 256);
+  g.lineCap = "round";
+  for (let i = 0; i < 80; i++) {
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    const a = 0.45 + Math.random() * 0.45;
+    g.strokeStyle = `rgba(28,20,16,${a})`;
+    g.fillStyle = `rgba(28,20,16,${a * 0.7})`;
+    g.lineWidth = 3 + Math.random() * 9;
+    g.beginPath();
+    g.moveTo(x, y);
+    g.bezierCurveTo(
+      x + (Math.random() - 0.5) * 120,
+      y + (Math.random() - 0.5) * 120,
+      x + (Math.random() - 0.5) * 120,
+      y + (Math.random() - 0.5) * 120,
+      x + (Math.random() - 0.5) * 140,
+      y + (Math.random() - 0.5) * 140,
+    );
+    g.stroke();
+    if (i % 3 === 0) {
+      g.beginPath();
+      g.ellipse(x, y, 8 + Math.random() * 22, 6 + Math.random() * 16, Math.random() * 3, 0, 7);
+      g.fill();
+    }
+  }
+  // bare skin at the wrist end and a soft edge near the sleeve
+  g.fillStyle = skinTone;
+  g.fillRect(0, 232, 256, 24);
   return plain(c);
 }

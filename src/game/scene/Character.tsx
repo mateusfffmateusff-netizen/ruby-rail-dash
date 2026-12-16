@@ -2,11 +2,20 @@ import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { getSkin } from "../skins";
-import { blockyFaceTexture, blockyLogoTexture, nameTagTexture } from "./textures";
+import {
+  blockyFaceTexture,
+  blockyLogoTexture,
+  nameTagTexture,
+  streetFaceTexture,
+  tattooTexture,
+} from "./textures";
 
 const HAIR = "#2a1814";
 const HOODIE_DARK = "#a80e0e";
 const MAGE_BLUE = "#60a5fa";
+const ASH_HAIR = "#6a584b";
+const FADE_HAIR = "#2e231e";
+const TUFTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (i / 11) * Math.PI * 2 + 0.3);
 const SPIKES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (i / 9) * Math.PI * 2 + 0.2);
 
 export interface Motion {
@@ -24,25 +33,40 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
   const legR = useRef<Group>(null);
   const cape = useRef<Group>(null);
   const t = useRef(0);
-  const blocky = skin.style === "blocky";
+  const hoodie = skin.style === "blocky";
+  const street = skin.style === "street";
+  // Both share the same block body; each adds its own clothes and hair.
+  const blocky = hoodie || street;
   const mage = skin.style === "mage";
   const tex = useMemo(
     () =>
-      blocky
+      hoodie
         ? {
             face: blockyFaceTexture(skin.head, HAIR),
             logo: blockyLogoTexture("#0d0d11"),
             logoRed: blockyLogoTexture(skin.body),
+            tattoo: null,
           }
-        : null,
-    [blocky, skin.head, skin.body],
+        : street
+          ? {
+              face: streetFaceTexture(skin.head, FADE_HAIR),
+              logo: null,
+              logoRed: null,
+              tattoo: tattooTexture(skin.head),
+            }
+          : null,
+    [hoodie, street, skin.head, skin.body],
   );
-  const tag = useMemo(() => (skin.label ? nameTagTexture(skin.label) : null), [skin.label]);
+  const tag = useMemo(
+    () => (skin.label ? nameTagTexture(skin.label, skin.labelColor) : null),
+    [skin.label, skin.labelColor],
+  );
   useEffect(
     () => () => {
       tex?.face.dispose();
-      tex?.logo.dispose();
-      tex?.logoRed.dispose();
+      tex?.logo?.dispose();
+      tex?.logoRed?.dispose();
+      tex?.tattoo?.dispose();
       tag?.dispose();
     },
     [tex, tag],
@@ -165,7 +189,22 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
             ref={side === -1 ? armL : armR}
             position={[side * (blocky ? 0.425 : 0.36), 1.38, 0]}
           >
-            {blocky ? (
+            {street ? (
+              <>
+                <mesh position={[0, -0.05, 0]} castShadow>
+                  <boxGeometry args={[0.26, 0.26, 0.28]} />
+                  {body}
+                </mesh>
+                <mesh position={[0, -0.36, 0]} castShadow>
+                  <boxGeometry args={[0.235, 0.38, 0.255]} />
+                  <meshStandardMaterial
+                    color="#ffffff"
+                    map={tex?.tattoo ?? null}
+                    roughness={0.65}
+                  />
+                </mesh>
+              </>
+            ) : blocky ? (
               <>
                 <mesh position={[0, -0.14, 0]} castShadow>
                   <boxGeometry args={[0.25, 0.42, 0.27]} />
@@ -215,7 +254,44 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
         {/* legs */}
         {([-1, 1] as const).map((side) => (
           <group key={side} ref={side === -1 ? legL : legR} position={[side * 0.15, 0.86, 0]}>
-            {blocky ? (
+            {street ? (
+              <>
+                {/* baggy cargo leg with a side pocket */}
+                <mesh position={[0, -0.34, 0]} castShadow>
+                  <boxGeometry args={[0.29, 0.62, 0.31]} />
+                  {limbs}
+                </mesh>
+                <mesh position={[side * 0.155, -0.33, 0]}>
+                  <boxGeometry args={[0.035, 0.2, 0.2]} />
+                  <meshStandardMaterial color="#17171d" roughness={0.75} />
+                </mesh>
+                <mesh position={[side * 0.157, -0.255, 0]}>
+                  <boxGeometry args={[0.04, 0.05, 0.215]} />
+                  <meshStandardMaterial color="#1f1f27" roughness={0.75} />
+                </mesh>
+                <mesh position={[0, -0.645, 0]}>
+                  <boxGeometry args={[0.3, 0.04, 0.32]} />
+                  <meshStandardMaterial color="#17171d" roughness={0.75} />
+                </mesh>
+                {/* black and white high-tops */}
+                <mesh position={[0, -0.72, -0.06]} castShadow>
+                  <boxGeometry args={[0.29, 0.15, 0.4]} />
+                  <meshStandardMaterial color={skin.shoes} roughness={0.45} />
+                </mesh>
+                <mesh position={[0, -0.735, -0.2]}>
+                  <boxGeometry args={[0.296, 0.11, 0.13]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, -0.735, 0.02]}>
+                  <boxGeometry args={[0.296, 0.07, 0.16]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, -0.815, -0.06]}>
+                  <boxGeometry args={[0.305, 0.05, 0.42]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+              </>
+            ) : blocky ? (
               <>
                 <mesh position={[0, -0.34, 0]} castShadow>
                   <boxGeometry args={[0.28, 0.62, 0.28]} />
@@ -270,7 +346,76 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
           </group>
         ))}
 
-        {blocky && tex && (
+        {street && (
+          <>
+            {/* tattooed neck and two silver chains */}
+            <mesh position={[0, 1.49, 0]}>
+              <cylinderGeometry args={[0.15, 0.15, 0.08, 20]} />
+              <meshStandardMaterial color="#ffffff" map={tex?.tattoo ?? null} roughness={0.65} />
+            </mesh>
+            {[0.105, 0.155].map((r) => (
+              <mesh
+                key={r}
+                position={[0, 1.455, -0.166]}
+                rotation={[0, 0, Math.PI]}
+                scale={[1, 1.25, 1]}
+              >
+                <torusGeometry args={[r, 0.011, 6, 20, Math.PI]} />
+                <meshStandardMaterial color={skin.accent} metalness={0.95} roughness={0.25} />
+              </mesh>
+            ))}
+            {/* wraparound sunglasses */}
+            {([-1, 1] as const).map((side) => (
+              <group key={side}>
+                <mesh position={[side * 0.1, 1.735, -0.2]} rotation={[0, -side * 0.42, 0]}>
+                  <boxGeometry args={[0.17, 0.075, 0.03]} />
+                  <meshStandardMaterial color="#050507" metalness={0.7} roughness={0.12} />
+                </mesh>
+                <mesh position={[side * 0.224, 1.745, -0.07]}>
+                  <boxGeometry args={[0.014, 0.028, 0.2]} />
+                  <meshStandardMaterial color="#050507" roughness={0.4} />
+                </mesh>
+              </group>
+            ))}
+            <mesh position={[0, 1.75, -0.226]}>
+              <boxGeometry args={[0.06, 0.03, 0.02]} />
+              <meshStandardMaterial color="#050507" roughness={0.4} />
+            </mesh>
+            {/* messy ash-brown top over a dark fade */}
+            <mesh position={[0, 1.9, 0]} scale={[1, 0.5, 1]}>
+              <sphereGeometry args={[0.245, 16, 10]} />
+              <meshStandardMaterial color={ASH_HAIR} roughness={0.9} />
+            </mesh>
+            {TUFTS.map((a, i) => (
+              <mesh
+                key={a}
+                position={[Math.cos(a) * 0.15, 1.97 + (i % 3) * 0.012, Math.sin(a) * 0.15 - 0.03]}
+                rotation={[Math.sin(a) * 0.9 - 0.35, 0, -Math.cos(a) * 0.9]}
+              >
+                <coneGeometry args={[0.085, 0.2, 5]} />
+                <meshStandardMaterial
+                  color={i % 2 ? ASH_HAIR : "#84705f"}
+                  roughness={0.9}
+                  flatShading
+                />
+              </mesh>
+            ))}
+            {(
+              [
+                [0, 2.03, -0.1, -0.7],
+                [-0.08, 2.03, 0, -0.45],
+                [0.08, 2.03, -0.02, -0.5],
+                [0, 2.02, 0.09, -0.2],
+              ] as const
+            ).map(([x, y, z, tilt]) => (
+              <mesh key={`${x}${z}`} position={[x, y, z]} rotation={[tilt, 0, x * 3]}>
+                <coneGeometry args={[0.09, 0.2, 5]} />
+                <meshStandardMaterial color="#84705f" roughness={0.9} flatShading />
+              </mesh>
+            ))}
+          </>
+        )}
+        {hoodie && tex && (
           <>
             {/* hoodie: hem, hood, strings and the badge on chest and back */}
             <mesh position={[0, 0.855, 0]}>

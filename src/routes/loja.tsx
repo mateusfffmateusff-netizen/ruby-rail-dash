@@ -65,7 +65,7 @@ function Shop() {
   return (
     <SiteShell
       title="Loja"
-      subtitle="Sete personagens. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Oito personagens. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -83,8 +83,10 @@ function Shop() {
               {exclusive && !owned ? (
                 <div className="grid gap-3">
                   <p className="text-sm text-muted-foreground">
-                    <span className="font-semibold text-gold">Exclusivo.</span> Disponível por
-                    código ou passe VIP.
+                    <span className="font-semibold text-gold">Exclusivo.</span>{" "}
+                    {selectedId === "eclipse"
+                      ? "Disponível por código ou passe VIP."
+                      : "Disponível só por código."}
                   </p>
                   <Button asChild variant="hero" size="lg" className="w-full">
                     <Link to="/codigos">Resgatar código</Link>
