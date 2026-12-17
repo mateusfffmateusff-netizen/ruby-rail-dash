@@ -5,6 +5,7 @@ import type { MapRow } from "@/lib/data";
 import { applyAction, step, type Action, type SimState } from "../sim/sim";
 import { Character, type Motion } from "./Character";
 import { Entities } from "./Entities";
+import { MoneyTrail } from "./MoneyTrail";
 import { World } from "./World";
 
 export type Phase = "menu" | "running" | "paused" | "over";
@@ -20,7 +21,15 @@ interface Shared {
 const LOOK = new Vector3();
 
 // The single stepper: input, simulation, player pose and camera, in that order.
-function Stepper({ sim, phase, actions, onFrame, onDeath, skinId }: Shared & { skinId: string }) {
+function Stepper({
+  sim,
+  phase,
+  actions,
+  onFrame,
+  onDeath,
+  skinId,
+  trail,
+}: Shared & { skinId: string; trail: string | null }) {
   const player = useRef<Group>(null);
   const motion = useRef<Motion>({ mode: "idle", speed: 0 });
   const camX = useRef(0);
@@ -69,17 +78,22 @@ function Stepper({ sim, phase, actions, onFrame, onDeath, skinId }: Shared & { s
   });
 
   return (
-    <group ref={player}>
-      <Character skinId={skinId} motion={motion} />
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]}>
-        <circleGeometry args={[0.5, 20]} />
-        <meshBasicMaterial color="#000" transparent opacity={0.45} />
-      </mesh>
-    </group>
+    <>
+      <group ref={player}>
+        <Character skinId={skinId} motion={motion} />
+        <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]}>
+          <circleGeometry args={[0.5, 20]} />
+          <meshBasicMaterial color="#000" transparent opacity={0.45} />
+        </mesh>
+      </group>
+      {trail === "money" && <MoneyTrail player={player} motion={motion} />}
+    </>
   );
 }
 
-export default function GameCanvas(props: Shared & { skinId: string; map: MapRow }) {
+export default function GameCanvas(
+  props: Shared & { skinId: string; trail: string | null; map: MapRow },
+) {
   const wrap = useRef<HTMLDivElement>(null);
   return (
     <div ref={wrap} className="absolute inset-0">

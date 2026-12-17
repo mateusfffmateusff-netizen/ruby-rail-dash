@@ -62,10 +62,23 @@ function Shop() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
   };
 
+  const trailOn = me?.profile.equipped_trail === "money";
+  const toggleTrail = async () => {
+    setBusy(true);
+    const { error } = await supabase.rpc("equip_trail", { _trail: trailOn ? "" : "money" });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success(trailOn ? "Trilha desequipada." : "Money Trail equipada!");
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
+  };
+
   return (
     <SiteShell
       title="Loja"
-      subtitle="Oito personagens. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Dez personagens e uma trilha. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -128,49 +141,88 @@ function Shop() {
           </div>
         </div>
 
-        <ul className="grid gap-2">
-          {skins.map((s) => {
-            const def = getSkin(s.id);
-            const has = me ? me.ownedSkins.includes(s.id) : s.id === "volt";
-            const isEquipped = (me?.profile.equipped_skin ?? "volt") === s.id;
-            return (
-              <li key={s.id}>
-                <button
-                  type="button"
-                  onClick={() => setPicked(s.id)}
-                  aria-pressed={s.id === selectedId}
-                  className={`panel grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 text-left transition-colors hover:border-primary ${s.id === selectedId ? "border-primary shadow-glow" : ""}`}
-                >
-                  <span
-                    className="size-12 shrink-0 rounded-xl border border-border"
-                    style={{ background: `linear-gradient(135deg, ${def.body}, ${def.accent})` }}
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate font-display text-lg font-semibold">
-                      {s.name}
-                    </span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {def.tagline}
-                    </span>
-                  </span>
-                  <span className="shrink-0 text-sm font-semibold">
-                    {isEquipped ? (
-                      <span className="text-azure">Equipado</span>
-                    ) : has ? (
-                      <span className="text-muted-foreground">Comprado</span>
-                    ) : !s.purchasable ? (
-                      <span className="text-gold">Exclusivo</span>
-                    ) : (
-                      <span className="flex items-center gap-1 text-gold">
-                        <Lock className="size-3.5" /> {s.price}
+        <div className="grid content-start gap-5">
+          <ul className="grid gap-2">
+            {skins.map((s) => {
+              const def = getSkin(s.id);
+              const has = me ? me.ownedSkins.includes(s.id) : s.id === "volt";
+              const isEquipped = (me?.profile.equipped_skin ?? "volt") === s.id;
+              return (
+                <li key={s.id}>
+                  <button
+                    type="button"
+                    onClick={() => setPicked(s.id)}
+                    aria-pressed={s.id === selectedId}
+                    className={`panel grid w-full cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 p-3 text-left transition-colors hover:border-primary ${s.id === selectedId ? "border-primary shadow-glow" : ""}`}
+                  >
+                    <span
+                      className="size-12 shrink-0 rounded-xl border border-border"
+                      style={{ background: `linear-gradient(135deg, ${def.body}, ${def.accent})` }}
+                    />
+                    <span className="min-w-0">
+                      <span className="block truncate font-display text-lg font-semibold">
+                        {s.name}
                       </span>
-                    )}
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+                      <span className="block truncate text-xs text-muted-foreground">
+                        {def.tagline}
+                      </span>
+                    </span>
+                    <span className="shrink-0 text-sm font-semibold">
+                      {isEquipped ? (
+                        <span className="text-azure">Equipado</span>
+                      ) : has ? (
+                        <span className="text-muted-foreground">Comprado</span>
+                      ) : !s.purchasable ? (
+                        <span className="text-gold">Exclusivo</span>
+                      ) : (
+                        <span className="flex items-center gap-1 text-gold">
+                          <Lock className="size-3.5" /> {s.price}
+                        </span>
+                      )}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+          <section className="grid gap-2">
+            <h2 className="font-display text-xl font-semibold">Trilhas</h2>
+            <div className="panel grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
+              <span
+                aria-hidden
+                className="grid size-12 shrink-0 place-items-center rounded-xl border border-border font-display text-2xl font-bold"
+                style={{
+                  background: "linear-gradient(135deg, #052e16, #39ff14)",
+                  color: "#052e16",
+                }}
+              >
+                $
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate font-display text-lg font-semibold">
+                  Money Trail
+                </span>
+                <span className="block text-xs text-muted-foreground">
+                  Rastro verde neon com notas de dólar girando atrás de você. Grátis.
+                </span>
+              </span>
+              {user ? (
+                <Button
+                  variant={trailOn ? "secondary" : "hero"}
+                  className="col-span-2 sm:col-span-1"
+                  disabled={busy || !me}
+                  onClick={() => void toggleTrail()}
+                >
+                  {trailOn ? "Desequipar trilha" : "Equipar trilha"}
+                </Button>
+              ) : (
+                <span className="col-span-2 text-xs text-muted-foreground sm:col-span-1">
+                  Entre na sua conta para equipar.
+                </span>
+              )}
+            </div>
+          </section>
+        </div>
       </div>
     </SiteShell>
   );

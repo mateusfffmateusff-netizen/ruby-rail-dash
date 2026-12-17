@@ -1,4 +1,14 @@
-export type SkinStyle = "runner" | "robot" | "ninja" | "astro" | "king" | "blocky" | "mage" | "street";
+export type SkinStyle =
+  | "runner"
+  | "robot"
+  | "ninja"
+  | "astro"
+  | "king"
+  | "blocky"
+  | "mage"
+  | "street"
+  | "jester"
+  | "gamer";
 
 export interface SkinDef {
   id: string;
@@ -99,6 +109,30 @@ export const SKINS: Record<string, SkinDef> = {
     head: "#d9a521",
     accent: "#a855f7",
     shoes: "#141021",
+  },
+  arlequim: {
+    id: "arlequim",
+    style: "jester",
+    tagline: "Bobo da corte roxo e verde, máscara de porcelana e guizos dourados",
+    body: "#6d28d9",
+    limbs: "#15803d",
+    head: "#f5f1e8",
+    accent: "#fbbf24",
+    shoes: "#0b0b0e",
+    label: "ARLEQUIM",
+    labelColor: "#7c3aed",
+  },
+  coringa: {
+    id: "coringa",
+    style: "gamer",
+    tagline: "Boné preto virado, camisa preta com verde neon e corrente prata",
+    body: "#0c0c10",
+    limbs: "#0c0c10",
+    head: "#f0b98d",
+    accent: "#39ff14",
+    shoes: "#0b0b0e",
+    label: "CORINGA",
+    labelColor: "#16a34a",
   },
 };
 

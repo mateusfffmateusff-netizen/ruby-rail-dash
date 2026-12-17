@@ -151,7 +151,7 @@ function plain(c: HTMLCanvasElement): CanvasTexture {
 }
 
 // Head wrap for the blocky skin (cylinder UV): face centred on u = 0.5 (front), hair on the back half.
-export function blockyFaceTexture(skinTone: string, hair: string): CanvasTexture {
+export function blockyFaceTexture(skinTone: string, hair: string, smirk = false): CanvasTexture {
   const [c, g] = canvas(1024, 296);
   g.fillStyle = skinTone;
   g.fillRect(0, 0, 1024, 296);
@@ -183,6 +183,14 @@ export function blockyFaceTexture(skinTone: string, hair: string): CanvasTexture
     g.beginPath();
     g.arc(512 + d * 56 - 5, 152, 5, 0, Math.PI * 2);
     g.fill();
+  }
+  if (smirk) {
+    g.lineWidth = 9;
+    g.beginPath();
+    g.moveTo(462, 222);
+    g.quadraticCurveTo(530, 252, 590, 200);
+    g.stroke();
+    return plain(c);
   }
   // confident grin with teeth
   g.beginPath();
@@ -307,5 +315,119 @@ export function tattooTexture(skinTone: string): CanvasTexture {
   // bare skin at the wrist end and a soft edge near the sleeve
   g.fillStyle = skinTone;
   g.fillRect(0, 232, 256, 24);
+  return plain(c);
+}
+
+// Head wrap for the jester skin: porcelain mask with a gold diamond eye, a teardrop and a thin smile.
+export function jesterFaceTexture(
+  mask: string,
+  left: string,
+  right: string,
+  gold: string,
+): CanvasTexture {
+  const [c, g] = canvas(1024, 296);
+  g.fillStyle = mask;
+  g.fillRect(0, 0, 1024, 296);
+  g.fillStyle = left;
+  g.fillRect(0, 0, 280, 296);
+  g.fillStyle = right;
+  g.fillRect(744, 0, 280, 296);
+  const ink = "#16110f";
+  g.fillStyle = gold;
+  g.beginPath();
+  g.moveTo(456, 96);
+  g.lineTo(496, 160);
+  g.lineTo(456, 224);
+  g.lineTo(416, 160);
+  g.closePath();
+  g.fill();
+  for (const d of [-1, 1]) {
+    g.fillStyle = ink;
+    g.beginPath();
+    g.ellipse(512 + d * 56, 160, 20, 11, d * 0.25, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = left;
+  g.beginPath();
+  g.moveTo(568, 180);
+  g.quadraticCurveTo(588, 214, 568, 222);
+  g.quadraticCurveTo(548, 214, 568, 180);
+  g.fill();
+  g.strokeStyle = ink;
+  g.lineWidth = 7;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(462, 238);
+  g.quadraticCurveTo(512, 266, 562, 238);
+  g.stroke();
+  return plain(c);
+}
+
+// Signature print for shirts: a small crown over slanted lettering, on a transparent background.
+export function crownNameTexture(text: string, accent: string): CanvasTexture {
+  const [c, g] = canvas(512, 256);
+  g.fillStyle = accent;
+  g.beginPath();
+  g.moveTo(206, 92);
+  g.lineTo(196, 34);
+  g.lineTo(230, 62);
+  g.lineTo(256, 22);
+  g.lineTo(282, 62);
+  g.lineTo(316, 34);
+  g.lineTo(306, 92);
+  g.closePath();
+  g.fill();
+  g.font = "italic 900 92px 'Arial Black', Impact, system-ui, sans-serif";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const fit = Math.min(1, 480 / g.measureText(text).width);
+  g.save();
+  g.translate(256, 158);
+  g.scale(fit, 1);
+  g.fillStyle = "#f8fafc";
+  g.fillText(text, 0, 0);
+  g.restore();
+  g.strokeStyle = accent;
+  g.lineWidth = 12;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(96, 228);
+  g.lineTo(420, 212);
+  g.stroke();
+  return plain(c);
+}
+
+// A stylised green banknote with a "$" in the middle (not a copy of real currency).
+export function billTexture(): CanvasTexture {
+  const [c, g] = canvas(128, 64);
+  g.fillStyle = "#2f8f4e";
+  g.fillRect(0, 0, 128, 64);
+  g.strokeStyle = "#d9f99d";
+  g.lineWidth = 3;
+  g.strokeRect(5, 5, 118, 54);
+  g.fillStyle = "#86efac";
+  g.beginPath();
+  g.ellipse(64, 32, 20, 22, 0, 0, Math.PI * 2);
+  g.fill();
+  g.fillStyle = "#14532d";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "900 34px 'Arial Black', system-ui, sans-serif";
+  g.fillText("$", 64, 34);
+  g.font = "900 13px 'Arial Black', system-ui, sans-serif";
+  g.fillStyle = "#d9f99d";
+  g.fillText("100", 24, 17);
+  g.fillText("100", 104, 48);
+  return plain(c);
+}
+
+// Neon green strip that fades away from the runner.
+export function trailTexture(): CanvasTexture {
+  const [c, g] = canvas(32, 128);
+  const grad = g.createLinearGradient(0, 0, 0, 128);
+  grad.addColorStop(0, "rgba(57,255,20,0.95)");
+  grad.addColorStop(1, "rgba(57,255,20,0)");
+  g.fillStyle = grad;
+  g.fillRect(4, 0, 24, 128);
   return plain(c);
 }

@@ -274,6 +274,7 @@ export type Database = {
           display_name: string
           equipped_map: string | null
           equipped_skin: string
+          equipped_trail: string | null
           id: string
           runs_count: number
         }
@@ -285,6 +286,7 @@ export type Database = {
           display_name: string
           equipped_map?: string | null
           equipped_skin?: string
+          equipped_trail?: string | null
           id: string
           runs_count?: number
         }
@@ -295,6 +297,7 @@ export type Database = {
           display_name?: string
           equipped_map?: string | null
           equipped_skin?: string
+          equipped_trail?: string | null
           id?: string
           runs_count?: number
         }
@@ -429,6 +432,7 @@ export type Database = {
       buy_skin: { Args: { _skin: string }; Returns: number }
       equip_map: { Args: { _map: string }; Returns: undefined }
       equip_skin: { Args: { _skin: string }; Returns: undefined }
+      equip_trail: { Args: { _trail: string }; Returns: undefined }
       finish_run: {
         Args: { _duration_ms: number; _run: string }
         Returns: Json

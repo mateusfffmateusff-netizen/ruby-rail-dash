@@ -230,6 +230,7 @@ export function Game() {
         onFrame={onFrame}
         onDeath={onDeath}
         skinId={skinId}
+        trail={me?.profile.equipped_trail ?? null}
         map={map}
       />
 
