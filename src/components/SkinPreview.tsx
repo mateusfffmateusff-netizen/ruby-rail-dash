@@ -37,7 +37,7 @@ export default function SkinPreview({
       <directionalLight position={[3, 5, 4]} intensity={2.2} />
       <directionalLight position={[-4, 2, -3]} intensity={1.4} color="#7c3aed" />
       <pointLight position={[0, 1, 3]} intensity={6} color="#60a5fa" />
-      <Turntable key={`${skinId}-${trail ?? ""}`} skinId={skinId} trail={trail} />
+      <Turntable key={`${skinId}-${trail ?? ""}`} skinId={skinId} trail={trail ?? null} />
     </Canvas>
   );
 }
