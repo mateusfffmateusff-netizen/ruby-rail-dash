@@ -10,7 +10,7 @@ import {
   type MeshBasicMaterial,
 } from "three";
 import type { Motion } from "./Character";
-import { billTexture, trailTexture } from "./textures";
+import { billTexture, snowTexture, trailTexture } from "./textures";
 
 const BILLS = 14;
 const SPARKS = 18;
@@ -53,15 +53,19 @@ const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export function MoneyTrail({
   player,
   motion,
+  kind = "money",
 }: {
   player: { current: Group | null };
   motion: { current: Motion };
+  /** "money" throws dollar bills, "natal" throws snowflakes and gold sparkles. */
+  kind?: string;
 }) {
+  const xmas = kind === "natal";
   const bills = useRef<InstancedMesh>(null);
   const sparks = useRef<InstancedMesh>(null);
   const strip = useRef<Mesh>(null);
-  const billTex = useMemo(() => billTexture(), []);
-  const stripTex = useMemo(() => trailTexture(), []);
+  const billTex = useMemo(() => (xmas ? snowTexture() : billTexture()), [xmas]);
+  const stripTex = useMemo(() => trailTexture(xmas ? "186,230,253" : undefined), [xmas]);
   useEffect(
     () => () => {
       billTex.dispose();
@@ -143,7 +147,7 @@ export function MoneyTrail({
       });
       mesh.instanceMatrix.needsUpdate = true;
     };
-    update(bills.current, pool.bills, 4.5);
+    update(bills.current, pool.bills, xmas ? 2.2 : 4.5);
     update(sparks.current, pool.sparks, 1.5);
 
     if (strip.current) {
@@ -169,7 +173,7 @@ export function MoneyTrail({
         />
       </mesh>
       <instancedMesh ref={bills} args={[undefined, undefined, BILLS]} frustumCulled={false}>
-        <planeGeometry args={[0.36, 0.17]} />
+        <planeGeometry args={[xmas ? 0.24 : 0.36, xmas ? 0.24 : 0.17]} />
         <meshStandardMaterial
           map={billTex}
           emissiveMap={billTex}
@@ -177,11 +181,13 @@ export function MoneyTrail({
           emissiveIntensity={0.55}
           roughness={0.8}
           side={DoubleSide}
+          transparent={xmas}
+          alphaTest={xmas ? 0.35 : 0}
         />
       </instancedMesh>
       <instancedMesh ref={sparks} args={[undefined, undefined, SPARKS]} frustumCulled={false}>
         <octahedronGeometry args={[0.04]} />
-        <meshBasicMaterial color="#4ade80" toneMapped={false} />
+        <meshBasicMaterial color={xmas ? "#fde68a" : "#4ade80"} toneMapped={false} />
       </instancedMesh>
     </>
   );

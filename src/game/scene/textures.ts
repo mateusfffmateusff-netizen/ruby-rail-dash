@@ -422,12 +422,47 @@ export function billTexture(): CanvasTexture {
 }
 
 // Neon green strip that fades away from the runner.
-export function trailTexture(): CanvasTexture {
+export function trailTexture(rgb = "57,255,20"): CanvasTexture {
   const [c, g] = canvas(32, 128);
   const grad = g.createLinearGradient(0, 0, 0, 128);
-  grad.addColorStop(0, "rgba(57,255,20,0.95)");
-  grad.addColorStop(1, "rgba(57,255,20,0)");
+  grad.addColorStop(0, `rgba(${rgb},0.95)`);
+  grad.addColorStop(1, `rgba(${rgb},0)`);
   g.fillStyle = grad;
   g.fillRect(4, 0, 24, 128);
+  return plain(c);
+}
+
+// Shirt number printed on the back of a jersey.
+export function jerseyNumberTexture(text: string): CanvasTexture {
+  const [c, g] = canvas(128, 128);
+  g.fillStyle = "#0b0b0e";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "900 104px 'Arial Black', system-ui, sans-serif";
+  g.fillText(text, 64, 70);
+  return plain(c);
+}
+
+// Snowflake for the Christmas trail.
+export function snowTexture(): CanvasTexture {
+  const [c, g] = canvas(64, 64);
+  g.strokeStyle = "#f0f9ff";
+  g.lineCap = "round";
+  g.translate(32, 32);
+  for (let i = 0; i < 6; i++) {
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(0, 0);
+    g.lineTo(0, -27);
+    g.stroke();
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(0, -16);
+    g.lineTo(8, -24);
+    g.moveTo(0, -16);
+    g.lineTo(-8, -24);
+    g.stroke();
+    g.rotate(Math.PI / 3);
+  }
   return plain(c);
 }

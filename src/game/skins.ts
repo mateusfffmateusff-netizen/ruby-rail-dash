@@ -8,7 +8,9 @@ export type SkinStyle =
   | "mage"
   | "street"
   | "jester"
-  | "gamer";
+  | "gamer"
+  | "santa"
+  | "baller";
 
 export interface SkinDef {
   id: string;
@@ -133,6 +135,30 @@ export const SKINS: Record<string, SkinDef> = {
     shoes: "#0b0b0e",
     label: "CORINGA",
     labelColor: "#16a34a",
+  },
+  santa: {
+    id: "santa",
+    style: "santa",
+    tagline: "Roupa vermelha, barba branca, gorro com pompom e cinto dourado",
+    body: "#c81e1e",
+    limbs: "#c81e1e",
+    head: "#f2c9a0",
+    accent: "#f8fafc",
+    shoes: "#0b0b0e",
+    label: "PAPAI NOEL",
+    labelColor: "#b91c1c",
+  },
+  prime2012: {
+    id: "prime2012",
+    style: "baller",
+    tagline: "Craque de 2012: cabelo espetado, uniforme branco e camisa 11",
+    body: "#f4f4f8",
+    limbs: "#0b0b0e",
+    head: "#e0a36b",
+    accent: "#1f2937",
+    shoes: "#f8fafc",
+    label: "PRIME 2012",
+    labelColor: "#111827",
   },
 };
 

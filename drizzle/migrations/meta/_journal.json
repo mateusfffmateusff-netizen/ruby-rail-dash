@@ -29,6 +29,13 @@
       "when": 1797471071229,
       "tag": "0003_profiles_equipped_trail",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797560447043,
+      "tag": "0004_equip_trail_natal",
+      "breakpoints": true
     }
   ]
 }

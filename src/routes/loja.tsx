@@ -33,6 +33,25 @@ export const Route = createFileRoute("/loja")({
   component: Shop,
 });
 
+const TRAILS = [
+  {
+    id: "money",
+    name: "Money Trail",
+    glyph: "$",
+    bg: "linear-gradient(135deg, #052e16, #39ff14)",
+    fg: "#052e16",
+    text: "Rastro verde neon com notas de dólar girando atrás de você. Grátis.",
+  },
+  {
+    id: "natal",
+    name: "Trilha de Natal",
+    glyph: "❄",
+    bg: "linear-gradient(135deg, #991b1b, #e0f2fe)",
+    fg: "#ffffff",
+    text: "Flocos de neve, estrelas douradas e brilho gelado atrás de você. Grátis.",
+  },
+];
+
 function Shop() {
   const { user, me } = useMe();
   const queryClient = useQueryClient();
@@ -62,23 +81,25 @@ function Shop() {
     await queryClient.invalidateQueries({ queryKey: ["me"] });
   };
 
-  const trailOn = me?.profile.equipped_trail === "money";
-  const toggleTrail = async () => {
+  const [trailPreview, setTrailPreview] = useState<string | null>(null);
+  const equippedTrail = me?.profile.equipped_trail ?? null;
+  const toggleTrail = async (id: string, name: string) => {
+    const on = equippedTrail === id;
     setBusy(true);
-    const { error } = await supabase.rpc("equip_trail", { _trail: trailOn ? "" : "money" });
+    const { error } = await supabase.rpc("equip_trail", { _trail: on ? "" : id });
     setBusy(false);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success(trailOn ? "Trilha desequipada." : "Money Trail equipada!");
+    toast.success(on ? "Trilha desequipada." : `${name} equipada!`);
     await queryClient.invalidateQueries({ queryKey: ["me"] });
   };
 
   return (
     <SiteShell
       title="Loja"
-      subtitle="Dez personagens e uma trilha. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Doze personagens e duas trilhas. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
@@ -87,7 +108,7 @@ function Shop() {
             className="h-72 bg-linear-to-b from-accent/60 to-transparent sm:h-96"
             data-testid="skin-preview"
           >
-            <SkinPreview skinId={selectedId} />
+            <SkinPreview skinId={selectedId} trail={trailPreview} />
           </div>
           <div className="border-t border-border p-4">
             <h2 className="text-2xl font-bold">{selected?.name ?? "..."}</h2>
@@ -187,40 +208,53 @@ function Shop() {
           </ul>
           <section className="grid gap-2">
             <h2 className="font-display text-xl font-semibold">Trilhas</h2>
-            <div className="panel grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3 sm:grid-cols-[auto_minmax(0,1fr)_auto]">
-              <span
-                aria-hidden
-                className="grid size-12 shrink-0 place-items-center rounded-xl border border-border font-display text-2xl font-bold"
-                style={{
-                  background: "linear-gradient(135deg, #052e16, #39ff14)",
-                  color: "#052e16",
-                }}
-              >
-                $
-              </span>
-              <span className="min-w-0">
-                <span className="block truncate font-display text-lg font-semibold">
-                  Money Trail
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  Rastro verde neon com notas de dólar girando atrás de você. Grátis.
-                </span>
-              </span>
-              {user ? (
-                <Button
-                  variant={trailOn ? "secondary" : "hero"}
-                  className="col-span-2 sm:col-span-1"
-                  disabled={busy || !me}
-                  onClick={() => void toggleTrail()}
+            {TRAILS.map((t) => {
+              const on = equippedTrail === t.id;
+              const previewing = trailPreview === t.id;
+              return (
+                <div
+                  key={t.id}
+                  className="panel grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 p-3"
                 >
-                  {trailOn ? "Desequipar trilha" : "Equipar trilha"}
-                </Button>
-              ) : (
-                <span className="col-span-2 text-xs text-muted-foreground sm:col-span-1">
-                  Entre na sua conta para equipar.
-                </span>
-              )}
-            </div>
+                  <span
+                    aria-hidden
+                    className="grid size-12 shrink-0 place-items-center rounded-xl border border-border font-display text-2xl font-bold"
+                    style={{ background: t.bg, color: t.fg }}
+                  >
+                    {t.glyph}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate font-display text-lg font-semibold">
+                      {t.name}
+                      {on && <span className="ml-2 text-sm text-azure">Equipada</span>}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">{t.text}</span>
+                  </span>
+                  <div className="col-span-2 grid grid-cols-2 items-center gap-2">
+                    <Button
+                      variant="outline"
+                      aria-pressed={previewing}
+                      onClick={() => setTrailPreview(previewing ? null : t.id)}
+                    >
+                      {previewing ? "Fechar prévia" : "Ver prévia"}
+                    </Button>
+                    {user ? (
+                      <Button
+                        variant={on ? "secondary" : "hero"}
+                        disabled={busy || !me}
+                        onClick={() => void toggleTrail(t.id, t.name)}
+                      >
+                        {on ? "Desequipar" : "Equipar"}
+                      </Button>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">
+                        Entre na sua conta para equipar.
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </section>
         </div>
       </div>

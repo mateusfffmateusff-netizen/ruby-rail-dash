@@ -86,7 +86,9 @@ function Stepper({
           <meshBasicMaterial color="#000" transparent opacity={0.45} />
         </mesh>
       </group>
-      {trail === "money" && <MoneyTrail player={player} motion={motion} />}
+      {(trail === "money" || trail === "natal") && (
+        <MoneyTrail player={player} motion={motion} kind={trail} />
+      )}
     </>
   );
 }
