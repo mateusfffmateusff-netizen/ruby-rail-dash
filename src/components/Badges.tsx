@@ -1,3 +1,4 @@
+import { rankColor } from "@/game/rank";
 import type { Database } from "@/integrations/supabase/types";
 
 export type BadgeKind = Database["public"]["Enums"]["badge_kind"];
@@ -58,14 +59,39 @@ export function BadgeIcon({ kind, className = "size-5" }: { kind: BadgeKind; cla
   );
 }
 
+// TOP 1..TOP 10 tag: outlined, glowing pill in the colour of the position. Nothing outside the top 10.
+export function RankTag({ rank, className = "" }: { rank?: number | null; className?: string }) {
+  const color = rankColor(rank);
+  if (!color) return null;
+  return (
+    <span
+      data-testid="rank-tag"
+      className={`shrink-0 rounded-full border-2 px-2 py-0.5 font-display text-[11px] font-bold uppercase leading-none tracking-wider ${rank === 1 ? "animate-pulse" : ""} ${className}`}
+      style={{
+        borderColor: color,
+        color,
+        background: "rgba(10, 8, 24, 0.85)",
+        textShadow: `0 0 6px ${color}`,
+        boxShadow:
+          rank === 1 ? `0 0 18px ${color}, inset 0 0 8px ${color}66` : `0 0 9px ${color}99`,
+      }}
+    >
+      TOP {rank}
+    </span>
+  );
+}
+
 export function PlayerName({
   name,
   badges,
+  rank,
   showTitle = true,
   className = "",
 }: {
   name: string;
   badges: BadgeKind[];
+  /** Ranking position; a tag is shown for the top 10. */
+  rank?: number | null;
   showTitle?: boolean;
   className?: string;
 }) {
@@ -74,6 +100,7 @@ export function PlayerName({
   return (
     <span className={`inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 ${className}`}>
       <span className="truncate font-semibold">{name}</span>
+      <RankTag rank={rank} />
       {sorted.map((b) => (
         <span key={b} title={BADGE_INFO[b].label} className="shrink-0">
           <BadgeIcon kind={b} />

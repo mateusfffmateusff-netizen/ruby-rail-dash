@@ -52,8 +52,8 @@ export interface SimState {
   entities: Entity[];
   nextId: number;
   nextSpawnAt: number; // distance at which the next row spawns
-  // when a train group covers z = 0; beside = trains of other groups that pass alongside it on the way
-  trainWindows: { a: number; b: number; lanes: number[]; beside: number }[];
+  // when a train group covers z = 0
+  trainWindows: { a: number; b: number; lanes: number[] }[];
   dead: boolean;
   cause: DeathCause | null;
   seed: number;
@@ -130,31 +130,47 @@ function spawnTrains(s: SimState): boolean {
   const tExit = s.time + (-(z - len / 2) + 1) / rel;
   // Lanes of trains that were spawned earlier but arrive later: sharing one would mean driving through it.
   const taken = new Set<number>();
-  const passed: SimState["trainWindows"] = [];
-  // Never more than MAX_ABREAST trains side by side, anywhere on the track: count the ones this group overtakes.
-  let room = MAX_ABREAST;
   for (const w of s.trainWindows) {
     if (tEnter < w.b + TRAIN_MARGIN && tExit > w.a - TRAIN_MARGIN) return false;
-    if (w.a > tEnter) {
-      for (const l of w.lanes) taken.add(l);
-      passed.push(w);
-      room = Math.min(room, MAX_ABREAST - w.lanes.length - w.beside);
+    if (w.a > tEnter) for (const l of w.lanes) taken.add(l);
+  }
+  const free = [0, 1, 2].filter((l) => !taken.has(l));
+  if (free.length === 0) return false;
+  const first = free[Math.floor(rand(s) * free.length)] ?? 0;
+  const others = free.filter((l) => l !== first);
+  const second = others[Math.floor(rand(s) * others.length)] ?? first;
+  const pair = others.length > 0 && rand(s) < 0.4;
+  // Never more than MAX_ABREAST trains side by side, anywhere on the track and at any moment.
+  const options = [...(pair ? [[first, second]] : []), [first], ...others.map((l) => [l])];
+  const lanes = options.find((o) => abreastOk(s, o, z, len, vz));
+  if (!lanes) return false;
+  for (const lane of lanes) add(s, "train", lane, z, len, vz);
+  s.trainWindows.push({ a: tEnter, b: tExit, lanes });
+  return true;
+}
+
+// Plays the trains forward (they keep their speed, so their gaps are exact) and checks that
+// no train ever has trains alongside it on more than MAX_ABREAST lanes, itself included.
+function abreastOk(s: SimState, lanes: number[], z: number, len: number, vz: number): boolean {
+  const all = [
+    ...s.entities.filter((e) => e.kind === "train"),
+    ...lanes.map((lane) => ({ lane, z, len, vz })),
+  ];
+  if (all.length <= MAX_ABREAST) return true;
+  const STEP = 0.05;
+  const life = (DESPAWN_Z - (z - len / 2)) / (s.speed + vz);
+  for (let tau = 0; tau <= life; tau += STEP) {
+    const live = all
+      .map((t) => ({ lane: t.lane, len: t.len, z: t.z + (s.speed + t.vz) * tau }))
+      .filter((t) => t.z - t.len / 2 < DESPAWN_Z);
+    for (const t of live) {
+      const seen = new Set<number>();
+      for (const o of live) {
+        if (Math.abs(o.z - t.z) < (o.len + t.len) / 2 + 2.6) seen.add(o.lane);
+      }
+      if (seen.size > MAX_ABREAST) return false;
     }
   }
-  room = Math.min(room, MAX_ABREAST - taken.size);
-  const free = [0, 1, 2].filter((l) => !taken.has(l));
-  if (free.length === 0 || room < 1) return false;
-  const first = free[Math.floor(rand(s) * free.length)] ?? 0;
-  const lanes = [first];
-  add(s, "train", first, z, len, vz);
-  const others = free.filter((l) => l !== first);
-  if (room >= 2 && others.length > 0 && rand(s) < 0.4) {
-    const second = others[Math.floor(rand(s) * others.length)] ?? 0;
-    lanes.push(second);
-    add(s, "train", second, z, len, vz);
-  }
-  for (const w of passed) w.beside += lanes.length;
-  s.trainWindows.push({ a: tEnter, b: tExit, lanes, beside: taken.size });
   return true;
 }
 

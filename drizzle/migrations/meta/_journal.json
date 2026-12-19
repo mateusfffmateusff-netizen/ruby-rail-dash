@@ -36,6 +36,13 @@
       "when": 1797560447043,
       "tag": "0004_equip_trail_natal",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797640315996,
+      "tag": "0005_ranking_top10_trilha_alvinegra",
+      "breakpoints": true
     }
   ]
 }

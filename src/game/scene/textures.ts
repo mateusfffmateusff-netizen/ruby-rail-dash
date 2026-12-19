@@ -1,4 +1,5 @@
 import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from "three";
+import { rankColor } from "../rank";
 
 function canvas(w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement("canvas");
@@ -433,13 +434,17 @@ export function trailTexture(rgb = "57,255,20"): CanvasTexture {
 }
 
 // Shirt number printed on the back of a jersey.
-export function jerseyNumberTexture(text: string): CanvasTexture {
-  const [c, g] = canvas(128, 128);
-  g.fillStyle = "#0b0b0e";
+export function jerseyNumberTexture(text: string, color = "#0b0b0e", name?: string): CanvasTexture {
+  const [c, g] = canvas(256, 256);
+  g.fillStyle = color;
   g.textAlign = "center";
   g.textBaseline = "middle";
-  g.font = "900 104px 'Arial Black', system-ui, sans-serif";
-  g.fillText(text, 64, 70);
+  if (name) {
+    g.font = "900 46px 'Arial Black', system-ui, sans-serif";
+    g.fillText(name, 128, 44, 236);
+  }
+  g.font = `900 ${name ? 168 : 208}px 'Arial Black', system-ui, sans-serif`;
+  g.fillText(text, 128, name ? 160 : 140);
   return plain(c);
 }
 
@@ -464,5 +469,121 @@ export function snowTexture(): CanvasTexture {
     g.stroke();
     g.rotate(Math.PI / 3);
   }
+  return plain(c);
+}
+
+// Face with white wrap-around sunglasses and an open smile (cylinder UV, front at u = 0.5).
+export function shadesFaceTexture(skinTone: string, hair: string): CanvasTexture {
+  const [c, g] = canvas(1024, 296);
+  g.fillStyle = skinTone;
+  g.fillRect(0, 0, 1024, 296);
+  g.fillStyle = hair;
+  g.fillRect(0, 0, 250, 296);
+  g.fillRect(774, 0, 250, 296);
+  g.fillRect(250, 0, 60, 130);
+  g.fillRect(714, 0, 60, 130);
+  g.fillRect(0, 0, 1024, 44);
+  g.fillStyle = "#f1f5f9";
+  g.fillRect(300, 112, 424, 20);
+  g.beginPath();
+  g.roundRect(396, 92, 232, 78, 34);
+  g.fill();
+  g.fillStyle = "#0b0b0e";
+  for (const d of [-1, 1]) {
+    g.beginPath();
+    g.ellipse(512 + d * 56, 132, 46, 25, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.fillStyle = "#3b0d0d";
+  g.beginPath();
+  g.moveTo(458, 204);
+  g.quadraticCurveTo(512, 192, 566, 204);
+  g.quadraticCurveTo(560, 266, 512, 266);
+  g.quadraticCurveTo(464, 266, 458, 204);
+  g.fill();
+  g.fillStyle = "#fff";
+  g.fillRect(474, 204, 76, 13);
+  g.fillStyle = "#f472b6";
+  g.beginPath();
+  g.ellipse(512, 252, 28, 11, 0, 0, Math.PI * 2);
+  g.fill();
+  return plain(c);
+}
+
+// Glowing "TOP n" pill shown above a top-10 player.
+export function rankTagTexture(rank: number): CanvasTexture {
+  const [c, g] = canvas(256, 80);
+  const color = rankColor(rank) ?? "#ffffff";
+  g.shadowColor = color;
+  g.shadowBlur = rank === 1 ? 18 : 12;
+  g.fillStyle = "rgba(10,8,24,0.92)";
+  g.strokeStyle = color;
+  g.lineWidth = 6;
+  g.beginPath();
+  g.roundRect(16, 14, 224, 52, 26);
+  g.fill();
+  g.stroke();
+  g.shadowBlur = rank === 1 ? 10 : 4;
+  g.fillStyle = color;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = "900 34px 'Arial Black', system-ui, sans-serif";
+  g.fillText(`TOP ${rank}`, 128, 42);
+  return plain(c);
+}
+
+function starPath(g: CanvasRenderingContext2D, cx: number, cy: number, r: number): void {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+    const d = i % 2 === 0 ? r : r * 0.45;
+    g.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
+  }
+  g.closePath();
+}
+
+// White star with a black outline, for the black-and-white trail.
+export function starTexture(): CanvasTexture {
+  const [c, g] = canvas(64, 64);
+  starPath(g, 32, 34, 27);
+  g.fillStyle = "#ffffff";
+  g.fill();
+  g.lineWidth = 5;
+  g.lineJoin = "round";
+  g.strokeStyle = "#0b0b0e";
+  g.stroke();
+  return plain(c);
+}
+
+// Classic black-and-white football, for the black-and-white trail.
+export function ballTexture(): CanvasTexture {
+  const [c, g] = canvas(64, 64);
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.fillStyle = "#ffffff";
+  g.fill();
+  g.save();
+  g.clip();
+  g.fillStyle = "#0b0b0e";
+  const penta = (cx: number, cy: number, r: number) => {
+    g.beginPath();
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+      g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    g.closePath();
+    g.fill();
+  };
+  penta(32, 32, 10);
+  for (let i = 0; i < 5; i++) {
+    const a = (i / 5) * Math.PI * 2 - Math.PI / 2;
+    penta(32 + Math.cos(a) * 27, 32 + Math.sin(a) * 27, 9);
+  }
+  g.restore();
+  g.lineWidth = 4;
+  g.strokeStyle = "#0b0b0e";
+  g.beginPath();
+  g.arc(32, 32, 28, 0, Math.PI * 2);
+  g.stroke();
   return plain(c);
 }

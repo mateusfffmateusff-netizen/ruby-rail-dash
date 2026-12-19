@@ -9,6 +9,8 @@ import {
   jerseyNumberTexture,
   jesterFaceTexture,
   nameTagTexture,
+  rankTagTexture,
+  shadesFaceTexture,
   streetFaceTexture,
   tattooTexture,
 } from "./textures";
@@ -20,6 +22,8 @@ const ASH_HAIR = "#6a584b";
 const FADE_HAIR = "#2e231e";
 const BROWN_HAIR = "#4a2a1a";
 const FUR = "#f8fafc";
+const DONA_HAIR = "#8a6642";
+const GOLD = "#d4a72c";
 const TUFTS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => (i / 11) * Math.PI * 2 + 0.3);
 const SPIKES = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (i / 9) * Math.PI * 2 + 0.2);
 
@@ -29,7 +33,16 @@ export interface Motion {
 }
 
 // Light procedural character: every skin has its own silhouette (cap, antenna, katana, helmet, crown).
-export function Character({ skinId, motion }: { skinId: string; motion: { current: Motion } }) {
+export function Character({
+  skinId,
+  motion,
+  rank,
+}: {
+  skinId: string;
+  motion: { current: Motion };
+  /** Ranking position; the top 10 get a glowing tag above the head. */
+  rank?: number | null;
+}) {
   const skin = getSkin(skinId);
   const root = useRef<Group>(null);
   const armL = useRef<Group>(null);
@@ -45,7 +58,9 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
   const jester = skin.style === "jester";
   const santa = skin.style === "santa";
   const baller = skin.style === "baller";
-  const blocky = hoodie || street || gamer || jester || santa || baller;
+  const dona = skin.style === "streamer";
+  const spikeHair = dona ? DONA_HAIR : BROWN_HAIR;
+  const blocky = hoodie || street || gamer || jester || santa || baller || dona;
   const mage = skin.style === "mage";
   const tex = useMemo(
     () =>
@@ -84,13 +99,34 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
                     logoRed: null,
                     tattoo: null,
                   }
-                : null,
-    [hoodie, street, gamer, jester, santa, baller, skin.head, skin.body, skin.limbs, skin.accent],
+                : dona
+                  ? {
+                      face: shadesFaceTexture(skin.head, DONA_HAIR),
+                      logo: jerseyNumberTexture("19", GOLD, "DONA19"),
+                      logoRed: null,
+                      tattoo: null,
+                    }
+                  : null,
+    [
+      dona,
+      hoodie,
+      street,
+      gamer,
+      jester,
+      santa,
+      baller,
+      skin.head,
+      skin.body,
+      skin.limbs,
+      skin.accent,
+    ],
   );
   const tag = useMemo(
     () => (skin.label ? nameTagTexture(skin.label, skin.labelColor) : null),
     [skin.label, skin.labelColor],
   );
+  const rankTag = useMemo(() => (rank && rank <= 10 ? rankTagTexture(rank) : null), [rank]);
+  useEffect(() => () => rankTag?.dispose(), [rankTag]);
   useEffect(
     () => () => {
       tex?.face.dispose();
@@ -178,6 +214,8 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
     />
   );
   const fur = <meshStandardMaterial color={FUR} roughness={0.95} />;
+  const gold = <meshStandardMaterial color={GOLD} metalness={0.9} roughness={0.25} />;
+  const black = <meshStandardMaterial color="#0b0b0e" roughness={0.4} />;
   const glow = (
     <meshStandardMaterial color={skin.accent} emissive={skin.accent} emissiveIntensity={1.6} />
   );
@@ -281,6 +319,17 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
                 <mesh position={[0, -0.34, 0]}>
                   <boxGeometry args={[0.285, 0.09, 0.305]} />
                   {fur}
+                </mesh>
+                <mesh position={[0, -0.47, 0]} castShadow>
+                  <boxGeometry args={[0.235, 0.18, 0.255]} />
+                  <meshStandardMaterial color={skin.head} roughness={0.6} />
+                </mesh>
+              </>
+            ) : dona ? (
+              <>
+                <mesh position={[0, -0.14, 0]} castShadow>
+                  <boxGeometry args={[0.25, 0.42, 0.27]} />
+                  {body}
                 </mesh>
                 <mesh position={[0, -0.47, 0]} castShadow>
                   <boxGeometry args={[0.235, 0.18, 0.255]} />
@@ -440,6 +489,26 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
                 <mesh position={[0, -0.72, -0.264]}>
                   <boxGeometry args={[0.12, 0.07, 0.012]} />
                   <meshStandardMaterial color="#fbbf24" metalness={0.9} roughness={0.25} />
+                </mesh>
+              </>
+            ) : dona ? (
+              <>
+                {/* black pants, black sneakers with a white sole and toe */}
+                <mesh position={[0, -0.34, 0]} castShadow>
+                  <boxGeometry args={[0.28, 0.62, 0.28]} />
+                  {limbs}
+                </mesh>
+                <mesh position={[0, -0.72, -0.06]} castShadow>
+                  <boxGeometry args={[0.29, 0.15, 0.4]} />
+                  {black}
+                </mesh>
+                <mesh position={[0, -0.7, -0.2]}>
+                  <boxGeometry args={[0.2, 0.1, 0.13]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
+                </mesh>
+                <mesh position={[0, -0.815, -0.06]}>
+                  <boxGeometry args={[0.305, 0.05, 0.42]} />
+                  <meshStandardMaterial color="#f8fafc" roughness={0.5} />
                 </mesh>
               </>
             ) : baller ? (
@@ -768,10 +837,14 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
               <planeGeometry args={[0.36, 0.36]} />
               <meshStandardMaterial map={tex.logo} transparent roughness={0.7} />
             </mesh>
+          </>
+        )}
+        {(baller || dona) && (
+          <>
             {/* spiky brown hair with a fringe */}
             <mesh position={[0, 1.88, 0]} scale={[1, 0.55, 1]}>
               <sphereGeometry args={[0.25, 16, 10]} />
-              <meshStandardMaterial color={BROWN_HAIR} roughness={0.85} />
+              <meshStandardMaterial color={spikeHair} roughness={0.85} />
             </mesh>
             {SPIKES.map((a) => (
               <mesh
@@ -780,19 +853,52 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
                 rotation={[Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6]}
               >
                 <coneGeometry args={[0.095, 0.26, 6]} />
-                <meshStandardMaterial color={BROWN_HAIR} roughness={0.85} flatShading />
+                <meshStandardMaterial color={spikeHair} roughness={0.85} flatShading />
               </mesh>
             ))}
             {([-0.07, 0.07] as const).map((x) => (
               <mesh key={x} position={[x, 2.07, 0]} rotation={[0, 0, -x * 3]}>
                 <coneGeometry args={[0.1, 0.28, 6]} />
-                <meshStandardMaterial color={BROWN_HAIR} roughness={0.85} flatShading />
+                <meshStandardMaterial color={spikeHair} roughness={0.85} flatShading />
               </mesh>
             ))}
             {([-0.11, 0, 0.11] as const).map((x) => (
               <mesh key={x} position={[x, 1.86, -0.2]} rotation={[Math.PI + 0.2, 0, x * 2]}>
                 <coneGeometry args={[0.07, 0.15, 5]} />
-                <meshStandardMaterial color={BROWN_HAIR} roughness={0.85} flatShading />
+                <meshStandardMaterial color={spikeHair} roughness={0.85} flatShading />
+              </mesh>
+            ))}
+          </>
+        )}
+        {dona && tex && (
+          <>
+            {/* name and number on the back, gold collar */}
+            <mesh position={[0, 1.15, 0.162]}>
+              <planeGeometry args={[0.46, 0.46]} />
+              <meshStandardMaterial map={tex.logo} transparent roughness={0.5} metalness={0.3} />
+            </mesh>
+            <mesh position={[0, 1.475, 0]}>
+              <boxGeometry args={[0.3, 0.025, 0.325]} />
+              {gold}
+            </mesh>
+            {/* gold chain with a pendant */}
+            <mesh position={[0, 1.42, -0.03]} rotation={[1.15, 0, 0]}>
+              <torusGeometry args={[0.17, 0.024, 6, 18]} />
+              {gold}
+            </mesh>
+            <mesh position={[0, 1.27, -0.185]}>
+              <boxGeometry args={[0.075, 0.1, 0.035]} />
+              {gold}
+            </mesh>
+            {/* headphones */}
+            <mesh position={[0, 1.74, 0]}>
+              <torusGeometry args={[0.28, 0.024, 8, 20, Math.PI]} />
+              {black}
+            </mesh>
+            {([-1, 1] as const).map((side) => (
+              <mesh key={side} position={[side * 0.25, 1.72, 0]} rotation={[0, 0, Math.PI / 2]}>
+                <cylinderGeometry args={[0.105, 0.105, 0.09, 16]} />
+                {black}
               </mesh>
             ))}
           </>
@@ -1097,6 +1203,17 @@ export function Character({ skinId, motion }: { skinId: string; motion: { curren
       {tag && (
         <sprite position={[0, 2.42, 0]} scale={[1.2, 0.3, 1]}>
           <spriteMaterial map={tag} transparent depthWrite={false} fog={false} toneMapped={false} />
+        </sprite>
+      )}
+      {rankTag && (
+        <sprite position={[0, tag ? 2.74 : 2.42, 0]} scale={[0.96, 0.3, 1]}>
+          <spriteMaterial
+            map={rankTag}
+            transparent
+            depthWrite={false}
+            fog={false}
+            toneMapped={false}
+          />
         </sprite>
       )}
     </>

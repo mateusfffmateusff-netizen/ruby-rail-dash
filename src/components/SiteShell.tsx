@@ -33,6 +33,7 @@ export function SiteShell({
               <PlayerName
                 name={me.profile.display_name}
                 badges={me.badges}
+                rank={me.rank}
                 showTitle={false}
                 className="hidden max-w-40 text-sm sm:inline-flex"
               />

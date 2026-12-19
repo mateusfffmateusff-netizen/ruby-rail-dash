@@ -29,7 +29,8 @@ function Stepper({
   onDeath,
   skinId,
   trail,
-}: Shared & { skinId: string; trail: string | null }) {
+  rank,
+}: Shared & { skinId: string; trail: string | null; rank: number | null }) {
   const player = useRef<Group>(null);
   const motion = useRef<Motion>({ mode: "idle", speed: 0 });
   const camX = useRef(0);
@@ -80,21 +81,19 @@ function Stepper({
   return (
     <>
       <group ref={player}>
-        <Character skinId={skinId} motion={motion} />
+        <Character skinId={skinId} motion={motion} rank={rank} />
         <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 0]}>
           <circleGeometry args={[0.5, 20]} />
           <meshBasicMaterial color="#000" transparent opacity={0.45} />
         </mesh>
       </group>
-      {(trail === "money" || trail === "natal") && (
-        <MoneyTrail player={player} motion={motion} kind={trail} />
-      )}
+      {trail && <MoneyTrail player={player} motion={motion} kind={trail} />}
     </>
   );
 }
 
 export default function GameCanvas(
-  props: Shared & { skinId: string; trail: string | null; map: MapRow },
+  props: Shared & { skinId: string; trail: string | null; rank: number | null; map: MapRow },
 ) {
   const wrap = useRef<HTMLDivElement>(null);
   return (

@@ -10,7 +10,7 @@ import {
   type MeshBasicMaterial,
 } from "three";
 import type { Motion } from "./Character";
-import { billTexture, snowTexture, trailTexture } from "./textures";
+import { ballTexture, billTexture, snowTexture, starTexture, trailTexture } from "./textures";
 
 const BILLS = 14;
 const SPARKS = 18;
@@ -57,21 +57,31 @@ export function MoneyTrail({
 }: {
   player: { current: Group | null };
   motion: { current: Motion };
-  /** "money" throws dollar bills, "natal" throws snowflakes and gold sparkles. */
+  /** "money": dollar bills; "natal": snowflakes and gold sparkles; "alvinegra": footballs and stars. */
   kind?: string;
 }) {
   const xmas = kind === "natal";
+  const bw = kind === "alvinegra";
+  const flat = xmas || bw;
   const bills = useRef<InstancedMesh>(null);
   const sparks = useRef<InstancedMesh>(null);
   const strip = useRef<Mesh>(null);
-  const billTex = useMemo(() => (xmas ? snowTexture() : billTexture()), [xmas]);
-  const stripTex = useMemo(() => trailTexture(xmas ? "186,230,253" : undefined), [xmas]);
+  const billTex = useMemo(
+    () => (bw ? ballTexture() : xmas ? snowTexture() : billTexture()),
+    [xmas, bw],
+  );
+  const starTex = useMemo(() => (bw ? starTexture() : null), [bw]);
+  const stripTex = useMemo(
+    () => trailTexture(bw ? "255,255,255" : xmas ? "186,230,253" : undefined),
+    [xmas, bw],
+  );
   useEffect(
     () => () => {
       billTex.dispose();
+      starTex?.dispose();
       stripTex.dispose();
     },
-    [billTex, stripTex],
+    [billTex, starTex, stripTex],
   );
   const pool = useMemo(() => ({ bills: make(BILLS), sparks: make(SPARKS) }), []);
   const dummy = useMemo(() => new Object3D(), []);
@@ -147,7 +157,7 @@ export function MoneyTrail({
       });
       mesh.instanceMatrix.needsUpdate = true;
     };
-    update(bills.current, pool.bills, xmas ? 2.2 : 4.5);
+    update(bills.current, pool.bills, xmas ? 2.2 : bw ? 3.2 : 4.5);
     update(sparks.current, pool.sparks, 1.5);
 
     if (strip.current) {
@@ -173,7 +183,7 @@ export function MoneyTrail({
         />
       </mesh>
       <instancedMesh ref={bills} args={[undefined, undefined, BILLS]} frustumCulled={false}>
-        <planeGeometry args={[xmas ? 0.24 : 0.36, xmas ? 0.24 : 0.17]} />
+        <planeGeometry args={[flat ? 0.24 : 0.36, flat ? 0.24 : 0.17]} />
         <meshStandardMaterial
           map={billTex}
           emissiveMap={billTex}
@@ -181,13 +191,20 @@ export function MoneyTrail({
           emissiveIntensity={0.55}
           roughness={0.8}
           side={DoubleSide}
-          transparent={xmas}
-          alphaTest={xmas ? 0.35 : 0}
+          transparent={flat}
+          alphaTest={flat ? 0.35 : 0}
         />
       </instancedMesh>
       <instancedMesh ref={sparks} args={[undefined, undefined, SPARKS]} frustumCulled={false}>
-        <octahedronGeometry args={[0.04]} />
-        <meshBasicMaterial color={xmas ? "#fde68a" : "#4ade80"} toneMapped={false} />
+        {bw ? <planeGeometry args={[0.17, 0.17]} /> : <octahedronGeometry args={[0.04]} />}
+        <meshBasicMaterial
+          color={bw ? "#ffffff" : xmas ? "#fde68a" : "#4ade80"}
+          map={starTex}
+          transparent={bw}
+          alphaTest={bw ? 0.35 : 0}
+          side={DoubleSide}
+          toneMapped={false}
+        />
       </instancedMesh>
     </>
   );

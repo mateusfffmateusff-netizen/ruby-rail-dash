@@ -10,7 +10,8 @@ export type SkinStyle =
   | "jester"
   | "gamer"
   | "santa"
-  | "baller";
+  | "baller"
+  | "streamer";
 
 export interface SkinDef {
   id: string;
@@ -159,6 +160,18 @@ export const SKINS: Record<string, SkinDef> = {
     shoes: "#f8fafc",
     label: "PRIME 2012",
     labelColor: "#111827",
+  },
+  dona19: {
+    id: "dona19",
+    style: "streamer",
+    tagline: "Fone, óculos brancos, corrente dourada e camisa azul-marinho 19",
+    body: "#16224f",
+    limbs: "#0b0b0e",
+    head: "#f0b98d",
+    accent: "#d4a72c",
+    shoes: "#0b0b0e",
+    label: "DONA19",
+    labelColor: "#a16207",
   },
 };
 

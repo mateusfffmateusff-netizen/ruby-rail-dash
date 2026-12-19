@@ -50,6 +50,14 @@ const TRAILS = [
     fg: "#ffffff",
     text: "Flocos de neve, estrelas douradas e brilho gelado atrás de você. Grátis.",
   },
+  {
+    id: "alvinegra",
+    name: "Trilha Alvinegra",
+    glyph: "★",
+    bg: "linear-gradient(135deg, #0b0b0e 50%, #f8fafc 50%)",
+    fg: "#9ca3af",
+    text: "Rastro preto e branco com bolas de futebol e estrelas atrás de você. Grátis.",
+  },
 ];
 
 function Shop() {
@@ -99,7 +107,7 @@ function Shop() {
   return (
     <SiteShell
       title="Loja"
-      subtitle="Doze personagens e duas trilhas. Ganhe moedas sobrevivendo e escolha o seu."
+      subtitle="Treze personagens e três trilhas. Ganhe moedas sobrevivendo e escolha o seu."
       wide
     >
       <div className="grid gap-5 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

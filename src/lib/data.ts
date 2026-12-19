@@ -31,12 +31,13 @@ export const meQuery = (userId: string) =>
   queryOptions({
     queryKey: ["me", userId],
     queryFn: async () => {
-      const [profile, badges, skins, maps, admin] = await Promise.all([
+      const [profile, badges, skins, maps, admin, rank] = await Promise.all([
         supabase.from("profiles").select("*").eq("id", userId).maybeSingle(),
         supabase.from("player_badges").select("badge").eq("user_id", userId),
         supabase.from("owned_skins").select("skin_id").eq("user_id", userId),
         supabase.from("owned_maps").select("map_id").eq("user_id", userId),
         supabase.rpc("has_role", { _user_id: userId, _role: "admin" }),
+        supabase.from("ranking").select("position").eq("id", userId).maybeSingle(),
       ]);
       if (profile.error) throw new Error(profile.error.message);
       if (!profile.data) throw new Error("Perfil não encontrado");
@@ -46,6 +47,8 @@ export const meQuery = (userId: string) =>
         ownedSkins: must(skins).map((s) => s.skin_id),
         ownedMaps: must(maps).map((m) => m.map_id),
         isAdmin: admin.data === true,
+        // Position in the ranking, worked out by the server; null without a record.
+        rank: rank.data?.position ?? null,
       };
     },
   });
@@ -81,23 +84,26 @@ export const announcementsQuery = queryOptions({
     ),
 });
 
+// The ten best players. Positions come from the server, one owner per position.
 export const leaderboardQuery = queryOptions({
   queryKey: ["leaderboard"],
   queryFn: async () => {
     const rows = must(
       await supabase
-        .from("profiles")
-        .select("id, display_name, best_time_ms, equipped_skin")
-        .gt("best_time_ms", 0)
-        .order("best_time_ms", { ascending: false })
-        .limit(50),
+        .from("ranking")
+        .select("id, display_name, best_time_ms, position")
+        .lte("position", 10)
+        .order("position"),
     );
-    const ids = rows.map((r) => r.id);
+    const ids = rows.map((r) => r.id).filter((id): id is string => !!id);
     const badges = ids.length
       ? must(await supabase.from("player_badges").select("user_id, badge").in("user_id", ids))
       : [];
     return rows.map((r) => ({
-      ...r,
+      id: r.id ?? "",
+      display_name: r.display_name ?? "Jogador",
+      best_time_ms: r.best_time_ms ?? 0,
+      position: r.position ?? 0,
       badges: badges.filter((b) => b.user_id === r.id).map((b) => b.badge) as BadgeKind[],
     }));
   },

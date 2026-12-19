@@ -71,6 +71,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "code_redemptions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ranking"
+            referencedColumns: ["id"]
+          },
         ]
       }
       codes: {
@@ -203,6 +210,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "owned_maps_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ranking"
+            referencedColumns: ["id"]
+          },
         ]
       }
       owned_skins: {
@@ -237,6 +251,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "owned_skins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ranking"
+            referencedColumns: ["id"]
+          },
         ]
       }
       player_badges: {
@@ -262,6 +283,13 @@ export type Database = {
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "player_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ranking"
             referencedColumns: ["id"]
           },
         ]
@@ -352,6 +380,13 @@ export type Database = {
             referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "runs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "ranking"
+            referencedColumns: ["id"]
+          },
         ]
       }
       skins: {
@@ -400,7 +435,25 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      ranking: {
+        Row: {
+          best_time_ms: number | null
+          display_name: string | null
+          equipped_skin: string | null
+          id: string | null
+          position: number | null
+        }
+        ComputedFields: never
+        Relationships: [
+          {
+            foreignKeyName: "profiles_equipped_skin_fkey"
+            columns: ["equipped_skin"]
+            isOneToOne: false
+            referencedRelation: "skins"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_grant_coins: {

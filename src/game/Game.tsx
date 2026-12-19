@@ -22,7 +22,14 @@ import { useSignOut } from "@/lib/auth";
 import { announcementsQuery, DEFAULT_MAP, mapsQuery, useMe } from "@/lib/data";
 import GameCanvas, { type Phase } from "./scene/GameCanvas";
 import { formatTime, multiplierFor, rewardFor } from "./sim/reward";
-import { applyAction, createSim, step, type Action, type DeathCause, type SimState } from "./sim/sim";
+import {
+  applyAction,
+  createSim,
+  step,
+  type Action,
+  type DeathCause,
+  type SimState,
+} from "./sim/sim";
 
 interface Result {
   ms: number;
@@ -231,6 +238,7 @@ export function Game() {
         onDeath={onDeath}
         skinId={skinId}
         trail={me?.profile.equipped_trail ?? null}
+        rank={me?.rank ?? null}
         map={map}
       />
 
@@ -314,7 +322,7 @@ export function Game() {
               {me ? (
                 <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-xl bg-muted/60 p-3">
                   <div className="min-w-0">
-                    <PlayerName name={me.profile.display_name} badges={me.badges} />
+                    <PlayerName name={me.profile.display_name} badges={me.badges} rank={me.rank} />
                     <div className="mt-1 text-xs text-muted-foreground">
                       Recorde:{" "}
                       <span className="font-semibold text-foreground">{formatTime(best)}</span>
