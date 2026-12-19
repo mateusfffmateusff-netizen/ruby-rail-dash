@@ -100,7 +100,7 @@ export function PlayerName({
   return (
     <span className={`inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 ${className}`}>
       <span className="truncate font-semibold">{name}</span>
-      <RankTag rank={rank} />
+      <RankTag rank={rank ?? null} />
       {sorted.map((b) => (
         <span key={b} title={BADGE_INFO[b].label} className="shrink-0">
           <BadgeIcon kind={b} />
